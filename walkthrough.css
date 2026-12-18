@@ -76,7 +76,7 @@
 .step-three{bottom:8%}
 .step-three h2{font-size:44px}
 }
-.walkthrough{height:440dvh;--r:42vw}
+.walkthrough{height:640dvh;--r:42vw}
 button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:uppercase}
 .entrance{padding:0;opacity:var(--gate,1)}
 .walk-building,.entrance{transform-origin:50% 60%;transform:translateX(-50%) scale(var(--scale,.68))}
@@ -106,3 +106,12 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 .step-one>p:last-child{font-size:13px;line-height:1.4}
 @media(max-width:700px){.step-one{left:18px;right:150px;bottom:19px;width:auto;max-width:none;display:flex;align-items:center;gap:10px}.step-one .hero-brand-line{display:block;flex:none}.step-one .hero-logo{width:38px;height:38px;margin:0}.step-one .eyebrow,.step-one>p:last-child{display:none}.step-one h1{font-size:clamp(17px,4vw,24px);letter-spacing:-.5px;line-height:1.05;margin:0}.scroll-prompt{font-size:9px;right:14px;bottom:27px}}
 [hidden]{display:none!important}.walk-hud,.controls,.scroll-prompt{z-index:5}.walk-building,.entrance{will-change:transform}.walk-stage{perspective:none}
+
+.kitchen{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#602813,#100907 74%);clip-path:inset(calc((100% - var(--kh))/2) calc((100% - var(--kw))/2))}
+.kitchen video{position:absolute;width:100%;height:100%;object-fit:contain}
+.panel{position:absolute;top:calc(50% - var(--kh)/2);width:calc(var(--kw)/2);height:var(--kh);background:url(board.png) 3.7% center/208% auto;box-shadow:0 0 30px black;right:50%;transform:translateX(calc(-100% * var(--open)))}
+.panel.second{left:50%;background-position:96.3% center;transform:translateX(calc(100% * var(--open)))}
+.panel{background-size:208% 108%;background-position:3.7% center}
+.panel.second{background-position:96.3% center}
+.kitchen{clip-path:inset(calc((100% - var(--kh))/2 + var(--shift)) calc((100% - var(--kw))/2) calc((100% - var(--kh))/2 - var(--shift)))}
+.panel{top:calc(50% - var(--kh)/2 + var(--shift))}
