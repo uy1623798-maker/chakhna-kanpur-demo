@@ -16,8 +16,25 @@ function turn(a){
 }
 const kitchen=q('.kitchen'),film=q('video'),board=q('.center a');
 board.onclick=e=>{e.preventDefault();travel(1)};
+const waiter=q('.waiter');
+function walk(progress){
+ const path=clamp(progress/.55);
+ waiter.hidden=path>=1;
+ if(waiter.hidden)return;
+ const stride=path*18;
+ const approach=clamp(path/.72);
+ const exit=clamp((path-.72)/.28);
+ const offset=30*(1-approach)**2-38*exit*exit;
+ const size=1-.24*approach-.13*exit;
+ waiter.style.left=(50+offset)+'%';
+ waiter.style.bottom=(7+6*approach+7*exit)+'%';
+ waiter.style.opacity=1-clamp((exit-.45)/.55);
+ waiter.style.backgroundPositionX=Math.floor(stride)%4*100/3+'%';
+ waiter.style.transform='translate(-50%,'+(-1.3*Math.sin(Math.PI*stride)**2)+'%) scale('+size+')';
+}
 function render(){
  const progress=clamp(-tour.getBoundingClientRect().top/(tour.offsetHeight-stage.offsetHeight));
+ walk(progress);
  const t=clamp(progress/.63),k=clamp((progress-.74)/.26);
  const d=clamp((t-.36)/.27),z=clamp((t-.59)/.32),scale=.68+.65*clamp(t/.4)+z*z*4;
  const set=(k,v)=>stage.style.setProperty('--'+k,v);

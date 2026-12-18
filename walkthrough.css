@@ -129,3 +129,7 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 .views{width:auto;left:50%;transform:translateX(-50%);white-space:nowrap}
 .views button{background:#100a09ed}
 @media(prefers-reduced-motion:reduce){.kc{transition:none}}
+
+.waiter{position:absolute;pointer-events:none;height:min(45dvh,68vw);aspect-ratio:445/870;transform-origin:50% 100%;background:url(waiter.webp) 0 0/400% 100% no-repeat;filter:drop-shadow(0 6px 6px #0008)}
+.waiter:before{content:"";position:absolute;bottom:-1%;left:10%;width:80%;height:6%;background:radial-gradient(ellipse,#000b,transparent 70%)}
+@media(prefers-reduced-motion:reduce){.waiter{display:none}}
