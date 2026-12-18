@@ -4,19 +4,58 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#171512">
-  <meta name="description" content="Chakhna Food & Snacks in Indira Nagar, Kanpur. Crunchy, spicy, tangy bites and good times.">
-  <title>CHAKHNA — Food & Snacks, Kanpur</title>
+  <title>Chakhna Food &amp; Snacks | Indira Nagar, Kanpur</title>
+  <meta name="description" content="Explore Chakhna in Indira Nagar, Kanpur. Browse the snack menu, step into the virtual kitchen and get directions to the restaurant.">
+  <link rel="canonical" href="https://uy1623798-maker.github.io/chakhna-kanpur-demo/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Chakhna Kanpur">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:url" content="https://uy1623798-maker.github.io/chakhna-kanpur-demo/">
+  <meta property="og:title" content="Chakhna Food &amp; Snacks | Indira Nagar, Kanpur">
+  <meta property="og:description" content="Explore Chakhna in Indira Nagar, Kanpur. Browse the snack menu, step into the virtual kitchen and get directions to the restaurant.">
+  <meta property="og:image" content="https://uy1623798-maker.github.io/chakhna-kanpur-demo/board.png">
+  <meta property="og:image:alt" content="Chakhna snack menu in Indira Nagar, Kanpur">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  "@id": "https://uy1623798-maker.github.io/chakhna-kanpur-demo/#restaurant",
+  "name": "Chakhna Food & Snacks",
+  "url": "https://uy1623798-maker.github.io/chakhna-kanpur-demo/",
+  "image": "https://uy1623798-maker.github.io/chakhna-kanpur-demo/board.png",
+  "logo": "https://uy1623798-maker.github.io/chakhna-kanpur-demo/logo.jpg",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Kanpur",
+    "addressRegion": "Uttar Pradesh",
+    "addressCountry": "IN"
+  },
+  "description": "Indian and Chinese snacks in Indira Nagar, Kanpur.",
+  "servesCuisine": [
+    "Indian",
+    "Chinese"
+  ],
+  "hasMap": "https://maps.app.goo.gl/QcWCdZTQ2b14dNia7?g_st=awb",
+  "sameAs": [
+    "https://www.instagram.com/chakhna.kanpur/"
+  ],
+  "hasMenu": "https://uy1623798-maker.github.io/chakhna-kanpur-demo/menu.html"
+}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="icon" href="logo.jpg" type="image/jpeg">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="walkthrough.css?v=room15">
-  <link rel="preload" as="image" href="kitchen.webp">
+  <link rel="preload" as="image" href="stride.webp">
+  <link rel="preload" as="image" href="kitchen.webp" fetchpriority="low">
   <script defer src="script.js?v=room15"></script>
 </head>
 <body>
   <main>
+    <noscript><a href="menu.html">Chakhna menu and directions · Indira Nagar, Kanpur</a></noscript>
     <section class="walkthrough" id="experience" aria-label="Scroll into Chakhna restaurant concept walkthrough">
       <div class="walk-stage">
         <div class="walk-sky"></div><div class="walk-road"></div>
@@ -25,21 +64,21 @@
 <div class="portal">
  <div class="camera">
   <div class="wall left"></div>
-  <div class="wall center"><a href="board.png" target="_blank" rel="noopener"><img src="board.png" alt="Enter the Chakhna kitchen"></a></div>
+  <div class="wall center"><a aria-label="Enter the Chakhna kitchen" href="menu.html" target="_blank" rel="noopener"><img src="board.png" alt="Chakhna menu with pakoda, paneer, chicken and masala papad"></a></div>
   <div class="wall right"></div>
  </div>
 </div>
 <div class="kitchen" hidden>
- <div class="kc"><div class="prep"></div><div class="stove"></div><div class="cook"><video src="kitchen.mp4" muted playsinline loop preload="metadata"></video></div></div>
+ <div class="kc"><div class="prep"></div><div class="stove"></div><div class="cook"><video aria-label="Cooking at the wok" src="kitchen.mp4" muted playsinline loop preload="metadata"></video></div></div>
  <div class="panel first"></div><div class="panel second"></div>
 </div>
 <button class="entrance" aria-label="Enter Chakhna"><span class="door door-left">PUSH</span><span class="door door-right">TO ENTER</span></button>
 <div class="waiter" aria-hidden="true"></div>
-<div class="walk-overlay"><div class="walk-step step-one"><div class="hero-brand-line"><img class="hero-logo" src="logo.jpg" alt="Chakhna logo" width="76" height="76"><p class="eyebrow">INDIRA NAGAR · KANPUR</p></div><h1>Come a little <em>closer.</em></h1><p>Scroll into Chakhna. The good stuff is inside.</p></div></div>
+<div class="walk-overlay"><div class="walk-step step-one"><div class="hero-brand-line"><img class="hero-logo" src="logo.jpg" alt="Chakhna logo" width="76" height="76"><p class="eyebrow">INDIRA NAGAR · KANPUR</p></div><h1 aria-label="Come a little closer. Chakhna Food and Snacks in Indira Nagar, Kanpur">Come a little <em>closer.</em></h1><p>Scroll into Chakhna. The good stuff is inside.</p></div></div>
 <div class="walk-hud"><span>CHAKHNA / KANPUR</span><span id="walk-status">01 — OUTSIDE</span><button id="skip">Skip to menu ↘</button></div>
 <button class="scroll-prompt">Scroll to enter ↓</button>
 <nav class="views controls" hidden aria-label="Kitchen views"><button data-side="1">← Prep</button> <button data-side="0">Kitchen</button> <button data-side="-1">Stove →</button></nav>
 <div class="controls room" hidden><small>Scroll or tap the board to enter the kitchen</small>
-<nav><button data-side="1">← Snacks</button><button data-side="0">Menu</button><button data-side="-1">More bites →</button></nav><a href="board.png" target="_blank" rel="noopener">Full menu ↗</a> · 
+<nav><button data-side="1">← Snacks</button><button data-side="0">Menu</button><button data-side="-1">More bites →</button></nav><a href="menu.html" target="_blank" rel="noopener">Full menu ↗</a> ·
 <a href="https://maps.app.goo.gl/QcWCdZTQ2b14dNia7?g_st=awb">Directions ↗</a> · <a href="https://www.instagram.com/chakhna.kanpur/">Instagram ↗</a>
 </div></div></section></main></body></html>
