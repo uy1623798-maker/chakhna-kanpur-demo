@@ -11,9 +11,9 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="icon" href="logo.jpg" type="image/jpeg">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="walkthrough.css?v=room12">
+  <link rel="stylesheet" href="walkthrough.css?v=room13">
   <link rel="preload" as="image" href="kitchen.webp">
-  <script defer src="script.js?v=room10"></script>
+  <script defer src="script.js?v=room13"></script>
 </head>
 <body>
   <main>
@@ -30,14 +30,15 @@
  </div>
 </div>
 <div class="kitchen" hidden>
- <video src="kitchen.mp4" muted playsinline loop preload="metadata"></video>
+ <div class="kc"><div class="prep"></div><div class="stove"></div><div class="cook"><video src="kitchen.mp4" muted playsinline loop preload="metadata"></video></div></div>
  <div class="panel first"></div><div class="panel second"></div>
 </div>
 <button class="entrance" aria-label="Enter Chakhna"><span class="door door-left">PUSH</span><span class="door door-right">TO ENTER</span></button>
 <div class="walk-overlay"><div class="walk-step step-one"><div class="hero-brand-line"><img class="hero-logo" src="logo.jpg" alt="Chakhna logo" width="76" height="76"><p class="eyebrow">INDIRA NAGAR · KANPUR</p></div><h1>Come a little <em>closer.</em></h1><p>Scroll into Chakhna. The good stuff is inside.</p></div></div>
 <div class="walk-hud"><span>CHAKHNA / KANPUR</span><span id="walk-status">01 — OUTSIDE</span><button id="skip">Skip to menu ↘</button></div>
 <button class="scroll-prompt">Scroll to enter ↓</button>
-<div class="controls" hidden><small>Scroll or tap the board to enter the kitchen</small>
+<nav class="views controls" hidden aria-label="Kitchen views"><button data-side="1">← Prep</button> <button data-side="0">Kitchen</button> <button data-side="-1">Stove →</button></nav>
+<div class="controls room" hidden><small>Scroll or tap the board to enter the kitchen</small>
 <nav><button data-side="1">← Snacks</button><button data-side="0">Menu</button><button data-side="-1">More bites →</button></nav><a href="board.png" target="_blank" rel="noopener">Full menu ↗</a> · 
 <a href="https://maps.app.goo.gl/QcWCdZTQ2b14dNia7?g_st=awb">Directions ↗</a> · <a href="https://www.instagram.com/chakhna.kanpur/">Instagram ↗</a>
 </div></div></section></main></body></html>

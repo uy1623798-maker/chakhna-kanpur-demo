@@ -108,9 +108,9 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 [hidden]{display:none!important}.walk-hud,.controls,.scroll-prompt{z-index:5}.walk-building,.entrance{will-change:transform}.walk-stage{perspective:none}
 
 .kitchen{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,#602813,#100907 74%);clip-path:inset(calc((100% - var(--kh))/2) calc((100% - var(--kw))/2))}
-.kitchen{background:#100b08 url(kitchen.webp) center/cover no-repeat}
+.cook{background:#100b08 url(kitchen.webp) center/cover no-repeat}
 .kitchen video{position:absolute;inset:0;margin:auto;width:min(56.21dvh,76vw);height:auto;max-height:100%;object-fit:contain;box-shadow:0 0 36px 10px #000b}
-@media(max-aspect-ratio:1/1){.kitchen{background-size:100% 100%}.kitchen video{box-shadow:0 0 14px #000b}}
+@media(max-aspect-ratio:1/1){.cook{background-size:100% 100%}.kitchen video{box-shadow:0 0 14px #000b}}
 .kitchen:not([hidden])~.walk-hud{inset:0 0 auto;padding:20px 4vw 38px;background:linear-gradient(#000b,transparent);pointer-events:none}
 .kitchen:not([hidden])~.walk-hud button{pointer-events:auto}
 .panel{position:absolute;top:calc(50% - var(--kh)/2);width:calc(var(--kw)/2);height:var(--kh);background:url(board.png) 3.7% center/208% auto;box-shadow:0 0 30px black;right:50%;transform:translateX(calc(-100% * var(--open)))}
@@ -119,3 +119,13 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 .panel.second{background-position:96.3% center}
 .kitchen{clip-path:inset(calc((100% - var(--kh))/2 + var(--shift)) calc((100% - var(--kw))/2) calc((100% - var(--kh))/2 - var(--shift)))}
 .panel{top:calc(50% - var(--kh)/2 + var(--shift))}
+
+.kitchen{perspective:50vw}
+.walk-stage{touch-action:pan-y pinch-zoom}
+.kc{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(50vw) rotateY(var(--look,0deg));transition:transform .55s ease-out}
+.kc>div{position:absolute;inset:0 -1px;backface-visibility:hidden;transform:rotateY(var(--side,0deg)) translateZ(-50vw)}
+.prep,.stove{background:url(kitchen.webp) left center/ max(275vw,178dvh) auto no-repeat;--side:90deg}
+.stove{background-position:right center;--side:-90deg}
+.views{width:auto;left:50%;transform:translateX(-50%);white-space:nowrap}
+.views button{background:#100a09ed}
+@media(prefers-reduced-motion:reduce){.kc{transition:none}}
