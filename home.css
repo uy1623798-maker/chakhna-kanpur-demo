@@ -18,7 +18,14 @@
 .dishes figure{margin:0;background:#100e0d;border:1px solid #ffffff24;border-radius:18px;overflow:hidden}
 .dishes figure div{aspect-ratio:1.12;background:url(board.png) var(--x) 44.32%/548.57% auto}
 .dishes figcaption{padding:16px 8%;font:800 clamp(22px,2.4vw,40px) Outfit,sans-serif}
-.takeout{color:white;background:linear-gradient(90deg,#600b06ee,transparent),url(wok.jpg) center 54%/cover}
+.takeout{color:#fff7ec;background:linear-gradient(90deg,#320907 0%,#310806fa 26%,#170604cf 47%,transparent 72%),url(kitchen.webp) right 67%/cover no-repeat,#180b08}
+.takeout small{color:#ffb092}
+.takeout h2{font-size:clamp(38px,5.1vw,78px);font-weight:800;letter-spacing:-.018em;word-spacing:.06em;line-height:1.1;margin:14px 0 26px}
+@media(max-width:740px){
+ .takeout{background:linear-gradient(90deg,#210603f5,#210603ac 50%,#21060322),url(kitchen.webp) right center/auto 100% no-repeat,#210603}
+ .takeout h2{max-width:8ch}
+ .takeout a{font-size:14px}
+}
 .takeout a{background:#fff4df;color:#171512}
 .visit{align-items:start;line-height:1.65}
 .visit :is(img,strong,small,a){display:block;width:fit-content}
