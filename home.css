@@ -1,0 +1,41 @@
+.quick{display:flex;align-items:center;gap:1.4vw}
+.quick a{font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:12px 4px;pointer-events:auto}
+.story,.plates,.takeout,.visit{padding:clamp(54px,7vw,112px) max(6vw,(100vw - 1240px)/2)}
+.story,.visit{display:grid;align-items:center;grid-template-columns: .85fr 1.15fr;gap:8vw}
+.portrait{transform:rotate(-3deg);border:9px solid white;box-shadow:8px 9px 0 #201915;max-width:440px;justify-self:center;width:100%}
+.portrait img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+:is(.story,.plates,.takeout,.visit) small{font:900 12px 'DM Sans',sans-serif;letter-spacing:2px}
+:is(.story,.plates,.takeout) h2{font:900 clamp(44px,6.3vw,94px)/.98 Outfit,sans-serif;letter-spacing:-.055em;margin:20px 0 30px}
+:is(.story,.plates) em{font-style:normal;color:#d93123}
+.story p{font-size:clamp(16px,1.35vw,20px);line-height:1.6;max-width:54ch}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.actions a,.takeout a{display:inline-block;border:2px solid #171512;border-radius:40px;font-weight:800;padding:14px 22px}
+.actions a:first-child{background:#171512;color:white}
+.actions a:hover,.takeout a:hover{background:#ffd34e;color:#171512}
+.plates{background:#201b18;color:#fff6e8}
+.plates em,.visit small{color:#ff624e}
+.dishes,.visit{display:grid;grid-template-columns:repeat(3,1fr);gap:3vw}
+.dishes figure{margin:0;background:#100e0d;border:1px solid #ffffff24;border-radius:18px;overflow:hidden}
+.dishes figure div{aspect-ratio:1.12;background:url(board.png) var(--x) 44.32%/548.57% auto}
+.dishes figcaption{padding:16px 8%;font:800 clamp(22px,2.4vw,40px) Outfit,sans-serif}
+.takeout{color:white;background:linear-gradient(90deg,#600b06ee,transparent),url(wok.jpg) center 54%/cover}
+.takeout a{background:#fff4df;color:#171512}
+.visit{align-items:start;line-height:1.65}
+.visit :is(img,strong,small,a){display:block;width:fit-content}
+.visit img{border-radius:50%;width:76px}
+.visit strong{font:900 32px Outfit,sans-serif;margin-top:12px}
+.visit small{margin-bottom:15px}
+.visit address{font-style:normal;margin-bottom:12px}
+.visit a{padding:4px 0}
+.visit a:hover,.quick a:hover{text-decoration:underline}
+@media(max-width:740px){
+.story,.visit,.dishes{grid-template-columns:1fr;gap:32px}
+.story .portrait{order:2;width:85%}
+.dishes{gap:18px}
+.dishes figure{display:flex;align-items:center}
+.dishes figure div{width:46%}
+.quick a,.walk-hud button{font-size:9px}
+.walk-hud{gap:4px}
+.walk-hud button{padding:10px}
+.actions a{font-size:14px;padding:12px 15px}
+}

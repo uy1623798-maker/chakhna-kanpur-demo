@@ -67,8 +67,9 @@ function render(){
   set('kh',box.height+(stage.clientHeight-box.height)*zoom+'px');
   set('open',clamp((k-.25)/.74));
  }
- if(k>.2 && film.paused)film.play().catch(()=>{film.controls=true;film.style.pointerEvents='auto'});
- if(k<=.2 && !film.paused)film.pause();
+ const visible=tour.getBoundingClientRect().bottom>0;
+ if(visible && k>.2 && film.paused)film.play().catch(()=>{film.controls=true;film.style.pointerEvents='auto'});
+ if((!visible||k<=.2) && !film.paused)film.pause();
  q('.camera').style.transitionDuration=progress>=.71?'0s':'';
  controls.hidden=inside===false;gate.hidden=promptBtn.hidden=t>=.88;
  q('.portal').inert=!inside;
@@ -87,5 +88,6 @@ stage.onpointermove=e=>{
 };
 stage.ontouchstart=e=>start=e.touches[0];
 stage.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start.clientX;if((inside||inKitchen)&&Math.abs(dx)>Math.max(40,Math.abs(e.changedTouches[0].clientY-start.clientY)))turn(Math.round(angle)+Math.sign(dx))};
-addEventListener('keydown',e=>{if((inside||inKitchen)&&['ArrowLeft','ArrowRight'].includes(e.key))turn(Math.round(angle)+(e.key==='ArrowLeft'?1:-1))});
+function visibleStage(){return stage.getBoundingClientRect().bottom>innerHeight/2}
+addEventListener('keydown',e=>{if(visibleStage()&&(inside||inKitchen)&&['ArrowLeft','ArrowRight'].includes(e.key))turn(Math.round(angle)+(e.key==='ArrowLeft'?1:-1))});
 addEventListener('scroll',render,{passive:true});addEventListener('resize',render);render();
