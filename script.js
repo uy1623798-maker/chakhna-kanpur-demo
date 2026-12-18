@@ -17,20 +17,31 @@ function turn(a){
 const kitchen=q('.kitchen'),film=q('video'),board=q('.center a');
 board.onclick=e=>{e.preventDefault();travel(1)};
 const waiter=q('.waiter');
+let distance=0,target=0,tick=0,last=0;
+function animateWalk(now){
+ const dt=Math.min(50,now-last);
+ last=now;
+ distance+=(target-distance)*(1-Math.exp(-dt/64));
+ if(Math.abs(target-distance)<.0004)distance=target;
+ const phase=distance*4;
+ const frame=Math.floor(phase*32)%32;
+ const weight=Math.sin(phase*2*Math.PI);
+ const lift=weight*weight;
+ const depth=1/(1+.54*distance);
+ const enter=clamp((distance-.64)/.36);
+ waiter.hidden=distance===1;
+ waiter.style.left=(50+8*(1-distance)**2)+'%';
+ waiter.style.bottom=(4+5*distance+11*enter*enter)+'%';
+ waiter.style.opacity=1-clamp((distance-.83)/.17);
+ waiter.style.backgroundPosition=(frame%8*100/7)+'% '+Math.floor(frame/8)*100/3+'%';
+ waiter.style.setProperty('--weight',weight*9+'%');
+ waiter.style.transform='translateX(-50%) scale('+depth+') translate('+weight*2+'%,'+(-lift*.8)+'%) rotate('+weight*.65+'deg)';
+ tick=distance===target?0:requestAnimationFrame(animateWalk);
+}
 function walk(progress){
- const path=clamp(progress/.55);
- waiter.hidden=path>=1;
- if(waiter.hidden)return;
- const stride=path*18;
- const approach=clamp(path/.72);
- const exit=clamp((path-.72)/.28);
- const offset=30*(1-approach)**2-38*exit*exit;
- const size=1-.24*approach-.13*exit;
- waiter.style.left=(50+offset)+'%';
- waiter.style.bottom=(7+6*approach+7*exit)+'%';
- waiter.style.opacity=1-clamp((exit-.45)/.55);
- waiter.style.backgroundPositionX=Math.floor(stride)%4*100/3+'%';
- waiter.style.transform='translate(-50%,'+(-1.3*Math.sin(Math.PI*stride)**2)+'%) scale('+size+')';
+ target=clamp(progress/.54);
+ if(progress>=.55 || progress===0)distance=target;
+ if(!tick)tick=requestAnimationFrame(animateWalk);
 }
 function render(){
  const progress=clamp(-tour.getBoundingClientRect().top/(tour.offsetHeight-stage.offsetHeight));
