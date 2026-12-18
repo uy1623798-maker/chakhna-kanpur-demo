@@ -13,28 +13,21 @@ nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () =>
   menuButton.textContent = '☰';
 }));
 
-const walkthrough = document.querySelector('.walkthrough');
-const status = document.getElementById('walk-status');
-let ticking = false;
-function renderWalkthrough() {
-  const rect = walkthrough.getBoundingClientRect();
-  const distance = Math.max(1, walkthrough.offsetHeight - window.innerHeight);
-  const progress = Math.max(0, Math.min(1, -rect.top / distance));
-  const approach = Math.min(1, progress / .66);
-  const doors = Math.max(0, Math.min(1, (progress - .40) / .22));
-  const inside = Math.max(0, Math.min(1, (progress - .62) / .22));
-  walkthrough.style.setProperty('--approach', approach.toFixed(3));
-  walkthrough.style.setProperty('--doors', doors.toFixed(3));
-  walkthrough.style.setProperty('--inside', inside.toFixed(3));
-  walkthrough.style.setProperty('--step-two', Math.max(0, 1 - Math.abs(progress - .52) * 6).toFixed(3));
-  status.textContent = progress < .38 ? '01 — OUTSIDE' : progress < .66 ? '02 — OPEN THE DOOR' : '03 — INSIDE';
-  ticking = false;
+
+const tour=document.querySelector('.tour');
+const advance=document.querySelector('#advance');
+const clamp=x=>Math.min(1,Math.max(0,x));
+function update(){
+ const t=clamp(-tour.getBoundingClientRect().top/Math.max(1,tour.offsetHeight-tour.firstElementChild.offsetHeight));
+ const inside=clamp((t-.49)/.18);
+ tour.style.setProperty('--zoom',1+2.6*Math.pow(clamp(t/.7),2));
+ tour.style.setProperty('--fire',inside);
+ tour.style.setProperty('--fade',1-clamp((t-.08)/.25));
+ tour.style.setProperty('--progress',t);
+ tour.querySelector('.kitchen').inert=inside<.6;
+ advance.href=t>.69?'#cravings':'#counter';
+ advance.textContent=t>.69?'See the board ↓':t>.3?'Behind the counter ↓':'Walk closer ↓';
 }
-window.addEventListener('scroll', () => {
-  if (!ticking) {
-    requestAnimationFrame(renderWalkthrough);
-    ticking = true;
-  }
-}, { passive: true });
-window.addEventListener('resize', renderWalkthrough);
-renderWalkthrough();
+addEventListener('scroll',update,{passive:true});
+addEventListener('resize',update);
+update();
