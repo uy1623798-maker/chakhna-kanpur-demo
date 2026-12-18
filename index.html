@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="icon" href="logo.jpg" type="image/jpeg">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="walkthrough.css">
   <script defer src="script.js"></script>
 </head>
 <body>
@@ -21,20 +22,15 @@
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="live-dot"></span> INDIRA NAGAR · KANPUR</div>
-        <h1 id="hero-title">Snack time,<br><em>with a kick.</em></h1>
-        <p>Crunchy. Spicy. Tangy. The kind of bites that turn a quick stop into a good story. Bring your people. We’ll bring the flavour.</p>
-        <div class="hero-actions"><a class="button button-orange" href="https://maps.app.goo.gl/QcWCdZTQ2b14dNia7?g_st=awb" target="_blank" rel="noopener noreferrer">Get directions <span>↗</span></a><a class="button button-outline" href="#cravings">Explore the food <span>↓</span></a></div>
-        <div class="hero-foot"><span>INDIAN</span><i></i><span>CHINESE</span><i></i><span>SNACKS</span></div>
-      </div>
-      <div class="hero-media">
-        <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=1100&q=85" aria-label="Illustrative food cooking video"><source src="hero-cooking.mp4" type="video/mp4"></video>
-        <div class="video-shade"></div>
-        <div class="hero-sticker" aria-hidden="true"><span>CRUNCHY</span><strong>SPICY<br>TANGY!</strong><span>✹ CHAKHNA ✹</span></div>
-        <a class="real-photo-card" href="https://www.instagram.com/chakhna.kanpur/" target="_blank" rel="noopener noreferrer" aria-label="See the real Chakhna on Instagram"><img src="storefront.jpg" alt="Chakhna storefront in Kanpur" width="92" height="105"><span>THE REAL<br><strong>CHAKHNA</strong><small>SEE US ON INSTAGRAM ↗</small></span></a>
-        <div class="video-caption"><span class="caption-line"></span><span>THE FLAVOUR STARTS HERE</span><button id="video-toggle" type="button" aria-label="Pause video">Ⅱ</button></div>
+    <section class="walkthrough" id="experience" aria-label="Scroll into Chakhna restaurant concept walkthrough">
+      <div class="walk-stage">
+        <div class="walk-sky"></div><div class="walk-road"></div>
+        <div class="walk-building" aria-hidden="true"><div class="building-sign"><img src="logo.jpg" alt=""><span>CHAKHNA<small>FOOD & SNACKS</small></span></div><div class="building-stripes"></div><div class="building-left">CRUNCHY<br>SPICY<br>TANGY</div><div class="building-right">INDIAN ✹ CHINESE ✹ SNACKS</div></div>
+        <div class="walk-interior" aria-hidden="true"><div class="interior-ceiling"><span></span><span></span><span></span></div><div class="interior-wall"><div class="wall-logo"><img src="logo.jpg" alt=""><span>CHAKHNA</span></div><div class="wall-menu"><div><small>01 / THE CRAVINGS</small><strong>INDIAN</strong><span>Bold bites · full flavour</span></div><div><small>02 / THE CRAVINGS</small><strong>CHINESE</strong><span>Saucy · spicy · satisfying</span></div><div><small>03 / THE CRAVINGS</small><strong>SNACKS</strong><span>Crunch made for sharing</span></div></div><p>MENU HIGHLIGHTS — ASK IN STORE FOR TODAY’S DISHES</p></div><div class="interior-floor"></div><div class="counter"><span>ORDER HERE</span><strong>GOOD FOOD.<br>GOOD MOOD.</strong></div></div>
+        <div class="entrance" aria-hidden="true"><div class="door door-left"><span>PUSH</span></div><div class="door door-right"><span>TO ENTER</span></div></div>
+        <div class="walk-overlay"><div class="walk-step step-one"><p class="eyebrow">INDIRA NAGAR · KANPUR</p><h1>Come a little<br><em>closer.</em></h1><p>Scroll into Chakhna. The good stuff is inside.</p></div><div class="walk-step step-two"><p class="eyebrow">YOU’RE AT THE DOOR</p><h2>Go on.<br><em>Step in.</em></h2></div><div class="walk-step step-three"><p class="eyebrow">WELCOME IN</p><h2>What are you<br><em>craving?</em></h2></div></div>
+        <div class="walk-hud"><span>CHAKHNA / WALK THROUGH</span><span id="walk-status">01 — OUTSIDE</span><a href="#cravings">SKIP TO MENU ↘</a></div>
+        <div class="scroll-prompt">SCROLL TO ENTER <span>↓</span></div>
       </div>
     </section>
 
