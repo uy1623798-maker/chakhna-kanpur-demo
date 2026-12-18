@@ -38,6 +38,10 @@
 .walk-step em{font-style:normal;color:#f14a34}
 .walk-step p:last-child{font-size:18px;font-weight:700}
 .step-one{opacity:calc(1 - min(1,var(--approach)*2.6))}
+.hero-brand-line{display:flex;align-items:center;gap:18px}
+.hero-brand-line .eyebrow{margin:0}
+.hero-logo{width:76px;height:76px;object-fit:cover;border-radius:50%;border:3px solid #f14a34;box-shadow:0 0 0 6px #140c0cc9,0 12px 30px #0009;flex:none}
+@media(max-width:600px){.hero-brand-line{gap:14px}.hero-logo{width:60px;height:60px}.hero-brand-line .eyebrow{font-size:11px;letter-spacing:2px}}
 .step-two{opacity:var(--step-two,0)}
 .step-three{opacity:var(--inside);bottom:8%;max-width:500px}
 .step-three h2{font-size:clamp(45px,5.4vw,85px)}
