@@ -11,36 +11,28 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="icon" href="logo.jpg" type="image/jpeg">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="walkthrough.css?v=photo4">
-  <script defer src="script.js?v=photo4"></script>
+  <link rel="stylesheet" href="walkthrough.css?v=room7">
+  <script defer src="script.js?v=room7"></script>
 </head>
 <body>
-  <header class="site-header" id="top">
-    <a class="brand" href="#top" aria-label="Chakhna home"><img class="brand-logo" src="logo.jpg" alt="" width="54" height="54"><span>CHAKHNA<small>FOOD & SNACKS</small></span></a>
-    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
-    <nav class="nav-links" aria-label="Main navigation"><a href="#experience">Walk in</a><a href="#cravings">Menu</a><a href="#visit">Find us</a><a class="nav-cta" href="https://www.instagram.com/chakhna.kanpur/" target="_blank" rel="noopener noreferrer">Follow on Instagram ↗</a></nav>
-  </header>
-
   <main>
+    <section class="walkthrough" id="experience" aria-label="Scroll into Chakhna restaurant concept walkthrough">
+      <div class="walk-stage">
+        <div class="walk-sky"></div><div class="walk-road"></div>
+        <div class="walk-building" aria-hidden="true"><div class="building-sign"><img src="logo.jpg" alt=""><span>CHAKHNA<small>FOOD & SNACKS</small></span></div><div class="building-stripes"></div><div class="building-left">CRUNCHY<br>SPICY<br>TANGY</div><div class="building-right">INDIAN ✹ CHINESE ✹ SNACKS</div></div>
 
-<section id="experience" class="tour" aria-label="Chakhna photo walk">
- <div class="frame">
-  <div class="shot"><img class="street" src="shop.png" fetchpriority="high" alt="Chakhna cart under the tree in Kanpur"><img class="fire" src="wok.jpg" alt="Cooking over an open flame at Chakhna"></div>
-  <div class="story">
-   <div class="outside"><small>INDIRA NAGAR &nbsp; / &nbsp; KANPUR</small><h1>Meet me at<br><em>Chakhna.</em></h1><p>Look for the red cart under the lights.</p></div>
-   <div class="kitchen"><small>BEHIND THE COUNTER</small><h2>Fresh off<br>the <em>wok.</em></h2><a href="https://www.instagram.com/chakhna.kanpur/reel/Dg-CH20ppbS/" target="_blank" rel="noopener">▶ &nbsp; Watch the reel</a></div>
-  </div>
-  <div class="guide"><a href="#counter" id="advance">Walk closer ↓</a><div><i></i></div><a href="#cravings">Menu ↘</a></div>
+<div class="portal">
+ <div class="camera">
+  <div class="wall left"></div>
+  <div class="wall center"><a href="board.png" target="_blank" rel="noopener"><img src="board.png" alt="Open full Chakhna menu"></a></div>
+  <div class="wall right"></div>
  </div>
- <span id="counter"></span>
-</section>
-<section id="cravings"><small>CHAKHNA &nbsp; / &nbsp; INDIRA NAGAR</small><h2>On the <em>menu.</em></h2>
-<a class="board" href="board.png" target="_blank" rel="noopener"><img src="board.png" loading="lazy" alt="Chakhna menu including mixture, chicken, egg, potato, channa and masala papad"></a>
-<a href="board.png" target="_blank" rel="noopener">View full size ↗</a>
-<p><a href="https://maps.app.goo.gl/QcWCdZTQ2b14dNia7?g_st=awb">Storefront &amp; menu via Google Maps</a> · <a href="https://www.instagram.com/chakhna.kanpur/">Kitchen via @chakhna.kanpur</a></p></section>
-    <section class="visit section" id="visit"><div class="section-inner visit-grid"><div><p class="section-kicker">COME THROUGH</p><h2>Find your<br><em>flavour stop.</em></h2><p>We’re in Indira Nagar, Kanpur. Tap below for the exact location and come hungry.</p><div class="visit-actions"><a class="button button-orange" href="https://maps.app.goo.gl/QcWCdZTQ2b14dNia7?g_st=awb" target="_blank" rel="noopener noreferrer">Open Google Maps ↗</a><a class="button button-outline-dark" href="https://www.instagram.com/chakhna.kanpur/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div></div><div class="visit-panel"><div class="visit-panel-top"><span>📍</span><small>YOUR NEXT STOP</small></div><strong>INDIRA<br>NAGAR</strong><span>KANPUR, UTTAR PRADESH</span><div class="visit-panel-bottom">CHAKHNA <span>✹</span> FOOD & SNACKS</div></div></div></section>
-  </main>
-
-  <footer><div class="section-inner footer-inner"><a class="brand" href="#top"><img class="brand-logo" src="logo.jpg" alt="" width="54" height="54"><span>CHAKHNA<small>FOOD & SNACKS</small></span></a><span>Crunchy • Spicy • Tangy</span><a href="#top">Back to top ↑</a></div></footer>
-</body>
-</html>
+</div>
+<button class="entrance" aria-label="Enter Chakhna"><span class="door door-left">PUSH</span><span class="door door-right">TO ENTER</span></button>
+<div class="walk-overlay"><div class="walk-step step-one"><p class="eyebrow">INDIRA NAGAR · KANPUR</p><h1>Come a little<br><em>closer.</em></h1><p>Scroll into Chakhna. The good stuff is inside.</p></div></div>
+<div class="walk-hud"><span>CHAKHNA / KANPUR</span><span id="walk-status">01 — OUTSIDE</span><button id="skip">Skip to menu ↘</button></div>
+<button class="scroll-prompt">Scroll to enter ↓</button>
+<div class="controls" hidden><small>Move your cursor or swipe to look around</small>
+<nav><button data-side="1">← Snacks</button><button data-side="0">Menu</button><button data-side="-1">More bites →</button></nav>
+<a href="https://maps.app.goo.gl/QcWCdZTQ2b14dNia7?g_st=awb">Directions ↗</a> · <a href="https://www.instagram.com/chakhna.kanpur/">Instagram ↗</a>
+</div></div></section></main></body></html>

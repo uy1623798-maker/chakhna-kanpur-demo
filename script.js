@@ -1,33 +1,45 @@
-const menuButton = document.querySelector('.menu-toggle');
-const nav = document.querySelector('.nav-links');
-menuButton.addEventListener('click', () => {
-  const open = nav.classList.toggle('open');
-  menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  menuButton.textContent = open ? '✕' : '☰';
-});
-nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
-  nav.classList.remove('open');
-  menuButton.setAttribute('aria-expanded', 'false');
-  menuButton.setAttribute('aria-label', 'Open menu');
-  menuButton.textContent = '☰';
-}));
-
-
-const tour=document.querySelector('.tour');
-const advance=document.querySelector('#advance');
-const clamp=x=>Math.min(1,Math.max(0,x));
-function update(){
- const t=clamp(-tour.getBoundingClientRect().top/Math.max(1,tour.offsetHeight-tour.firstElementChild.offsetHeight));
- const inside=clamp((t-.49)/.18);
- tour.style.setProperty('--zoom',1+2.6*Math.pow(clamp(t/.7),2));
- tour.style.setProperty('--fire',inside);
- tour.style.setProperty('--fade',1-clamp((t-.08)/.25));
- tour.style.setProperty('--progress',t);
- tour.querySelector('.kitchen').inert=inside<.6;
- advance.href=t>.69?'#cravings':'#counter';
- advance.textContent=t>.69?'See the board ↓':t>.3?'Behind the counter ↓':'Walk closer ↓';
+const q=s=>document.querySelector(s);
+const tour=q('.walkthrough'),stage=q('.walk-stage'),controls=q('.controls'),gate=q('.entrance'),skip=q('#skip'),promptBtn=q('.scroll-prompt');
+const clamp=x=>Math.max(0,Math.min(1,x));
+let inside=false,start,angle=0;
+for(const [wall,items] of [['.left',[0,1,5,6]],['.right',[2,3,4,8]]]){
+ for(const n of items){
+ const tile=document.createElement('div');
+ tile.className='plate-shot';
+ tile.style.setProperty('--pos',((39+n%5*284)/1256*100)+'% '+((343+Math.floor(n/5)*252)/774*100)+'%');
+ q(wall).append(tile);
+ }}
+function turn(a){
+ angle=Math.max(-1,Math.min(1,a));
+ stage.style.setProperty('--yaw',angle*90+'deg');
+ document.querySelectorAll('[data-side]').forEach(b=>b.classList.toggle('active',+b.dataset.side===Math.round(angle)));
 }
-addEventListener('scroll',update,{passive:true});
-addEventListener('resize',update);
-update();
+function render(){
+ const t=clamp(-tour.getBoundingClientRect().top/(tour.offsetHeight-stage.offsetHeight));
+ const d=clamp((t-.36)/.27),z=clamp((t-.59)/.32),scale=.68+.65*clamp(t/.4)+z*z*4;
+ const set=(k,v)=>stage.style.setProperty('--'+k,v);
+ set('approach',clamp(t/.44));set('scale',scale);set('doors',d);set('gate',1-clamp((z-.24)*4));
+ set('x',Math.max(0,50-gate.offsetWidth*scale/stage.clientWidth*50-z*z*50)+'%');
+ set('y',Math.max(0,50-28*scale-z*30)+'%');
+ q('.portal').style.visibility=t<.355?'hidden':'visible';
+ q('.walk-overlay').style.opacity=1-clamp(t*5);
+ inside=t>=.88;
+ controls.hidden=inside===false;gate.hidden=inside;promptBtn.hidden=inside;
+ q('.portal').inert=!inside;
+ if(!inside)turn(0);
+ skip.textContent=inside?'Exit ↑':'Skip to menu ↘';
+ q('#walk-status').textContent=inside?'03 — INSIDE':t>.32?'02 — ENTRANCE':'01 — OUTSIDE';
+}
+function travel(end){window.scrollTo({top:end?tour.offsetHeight-stage.offsetHeight:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
+skip.onclick=()=>travel(!inside);
+gate.onclick=promptBtn.onclick=()=>travel(true);
+controls.onclick=e=>{if(e.target.hasAttribute('data-side'))turn(+e.target.dataset.side)};
+stage.onpointermove=e=>{
+ if(!inside||e.pointerType!=='mouse'||e.clientY>innerHeight*.78||e.clientY<innerHeight*.12)return;
+ const x=e.clientX/innerWidth-.5;
+ turn(-Math.sign(x)*clamp((Math.abs(x)-.16)/.26));
+};
+stage.ontouchstart=e=>start=e.touches[0].clientX;
+stage.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start;if(inside&&Math.abs(dx)>40)turn(Math.round(angle)+Math.sign(dx))};
+addEventListener('keydown',e=>{if(inside&&['ArrowLeft','ArrowRight'].includes(e.key))turn(Math.round(angle)+(e.key==='ArrowLeft'?1:-1))});
+addEventListener('scroll',render,{passive:true});addEventListener('resize',render);render();
