@@ -14,10 +14,20 @@ function turn(a){
  angle=Math.max(-1,Math.min(1,a));
  if(inDining){
   stage.style.setProperty('--pan',-angle*90+'deg');
+  playTable();
  }else stage.style.setProperty(inKitchen?'--look':'--yaw',angle*90+'deg');
  document.querySelectorAll('[data-side]').forEach(b=>b.classList.toggle('active',+b.dataset.side===Math.round(angle)));
 }
-const kitchen=q('.kitchen'),film=q('.kitchen video'),guests=q('.dining video'),board=q('.center a');
+const kitchen=q('.kitchen'),film=q('.kitchen video'),guests=document.querySelectorAll('.dining video'),board=q('.center a');
+let showDining=false;
+function playTable(){
+ const side=angle>.5?'booth':angle<-.5?'window-seat':'aisle';
+ for(const clip of guests){
+  if(showDining && clip.parentElement.classList.contains(side)){
+   if(clip.paused)clip.play().catch(()=>{});
+  }else if(!clip.paused)clip.pause();
+ }
+}
 board.onclick=e=>{e.preventDefault();travel(1)};
 const waiter=q('.waiter');
 let distance=0,target=0,tick=0,last=0;
@@ -104,8 +114,10 @@ function render(){
  q('.portal').style.visibility=t<.355?'hidden':'visible';
  q('.walk-overlay').style.opacity=1-clamp(t*5);
  const showGuests=t>=.355 && progress<.605 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(showGuests && guests.paused)guests.play().catch(()=>{});
- if(!showGuests && !guests.paused)guests.pause();
+ if(showGuests!==showDining){
+  showDining=showGuests;
+  playTable();
+ }
  const dining=progress>=.415 && progress<.605;
  set('dining',1-clamp((progress-.55)/.055));
  if(inDining!==dining){
