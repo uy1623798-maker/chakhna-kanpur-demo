@@ -162,8 +162,8 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 
 .walk-sky{position:absolute;inset:0;background:linear-gradient(#080b1780,transparent 45%,#13080622 75%,#08080885),url(market.webp) center/100% 108% no-repeat;transform-origin:50% 61%;transform:scale(calc(1 + var(--approach)*.72))}
 .traffic{position:absolute;inset:0;pointer-events:none;opacity:clamp(0,1 - var(--approach)*3,1);transform:translateY(calc(var(--approach)*45%))}
-.traffic i{position:absolute;bottom:9%;width:min(34dvh,38vw);aspect-ratio:600/312;filter:drop-shadow(0 5px 3px #090604ba);animation:drive 10s linear -2s infinite}
-.traffic i+i{bottom:1%;width:min(47dvh,52vw);aspect-ratio:800/378;animation:drive 8s linear -4.7s infinite reverse}
+.traffic i{position:absolute;bottom:8%;width:min(59dvh,68vw);aspect-ratio:600/312;filter:drop-shadow(0 5px 3px #090604ba);animation:drive 10s linear -2s infinite}
+.traffic i+i{bottom:1%;width:min(74dvh,86vw);aspect-ratio:800/378;animation:drive 8s linear -5.7s infinite reverse}
 @keyframes drive{0%{transform:translateX(-105%)}72%,100%{transform:translateX(102vw)}}
 .walk-hud,.walk-step,.scroll-prompt{text-shadow:0 2px 5px #000,0 1px 14px #000}
 @media(max-width:700px){
@@ -177,7 +177,7 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 
 .traffic svg{display:block;width:100%;overflow:visible}
 .traffic .rim{animation:roll 10s linear -2s infinite}
-.traffic i+i .rim{animation:roll 8s linear -4.7s infinite reverse}
+.traffic i+i .rim{animation:roll 8s linear -5.7s infinite reverse}
 @keyframes roll{0%{transform:rotate(0rad)}72%,100%{transform:rotate(var(--roll,0rad))}}
 .traffic i:before{content:"";position:absolute;inset:92% 9% -3%;background:radial-gradient(ellipse,#080502c9,transparent 70%);z-index:-1}
 .traffic i:after{content:"";position:absolute;width:36%;height:22%;left:79%;top:40%;background:radial-gradient(ellipse at left,#ffdc8b82,transparent 69%);transform:rotate(12deg);transform-origin:left}
