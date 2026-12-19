@@ -1,7 +1,5 @@
 .walkthrough{height:380vh;--approach:0;--doors:0;--inside:0;position:relative;background:#10100f;color:#fff}
 .walk-stage{position:sticky;top:0;height:100dvh;min-height:0;overflow:hidden;isolation:isolate;perspective:1100px;background:#1b1917}
-.walk-sky{position:absolute;inset:0;background:radial-gradient(circle at 50% 5%,#6d5960,#252b38 48%,#12151c 83%)}
-.walk-road{position:absolute;bottom:0;left:-20%;width:140%;height:31%;background:repeating-linear-gradient(90deg,transparent 0 11%,#ffffff11 11.2% 11.4%,transparent 11.5% 23%),linear-gradient(#393536,#141414);transform:perspective(400px) rotateX(42deg);transform-origin:bottom}
 .walk-building{position:absolute;left:50%;top:11%;width:min(67vw,850px);height:78%;background:linear-gradient(90deg,#282323,#44302a 7%,#211d1b 20%,#241f1b 80%,#44302a 93%,#282323);border:12px solid #130f0e;box-shadow:0 0 0 100vw #0002,0 30px 90px #000b;transform:translateX(-50%) scale(calc(.68 + var(--approach)*.58));transform-origin:50% 70%;will-change:transform}
 .building-sign{height:20%;background:#141111;border-bottom:7px solid #e5362d;display:flex;align-items:center;justify-content:center;gap:17px;box-shadow:0 8px 25px #0009}
 .building-sign img{height:78%;aspect-ratio:1;object-fit:cover;border-radius:50%}
@@ -161,3 +159,18 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 .dining video{object-position:inherit}
 .dining-camera .booth,.dining-camera .window-seat{background-position:center}
 .dining-camera .aisle{background-position:64% center}
+
+.walk-sky{position:absolute;inset:0;background:linear-gradient(#080b1780,transparent 45%,#13080622 75%,#08080885),url(market.webp) center/100% 108% no-repeat;transform-origin:50% 61%;transform:scale(calc(1 + var(--approach)*.72))}
+.traffic{position:absolute;inset:0;pointer-events:none;opacity:clamp(0,1 - var(--approach)*3,1);transform:translateY(calc(var(--approach)*45%))}
+.traffic i{position:absolute;bottom:9%;width:min(34dvh,38vw);aspect-ratio:1.93;background:url(auto.webp) center/contain no-repeat;filter:drop-shadow(0 5px 3px #090604ba);animation:drive 10s linear -2s infinite}
+.traffic i+i{bottom:1%;width:min(47dvh,52vw);aspect-ratio:2.1;background-image:url(car.webp);animation:drive 8s linear -4.7s infinite reverse}
+@keyframes drive{0%{transform:translateX(-105%)}72%,100%{transform:translateX(102vw)}}
+.walk-hud,.walk-step,.scroll-prompt{text-shadow:0 2px 5px #000,0 1px 14px #000}
+@media(max-width:700px){
+.walk-sky{background-size:100% 108%,136% 108%}
+.traffic i{bottom:10%}
+.traffic i+i{bottom:4%}
+}
+@media(prefers-reduced-motion:reduce){.traffic{display:none}}
+@media(min-width:701px){.walk-overlay{background:linear-gradient(90deg,#090609aa,transparent 28%)}}
+@media(max-width:700px){.walk-overlay{background:linear-gradient(transparent 83%,#080607c9)}}
