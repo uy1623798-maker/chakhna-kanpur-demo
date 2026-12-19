@@ -82,7 +82,7 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 .walk-building,.entrance{transform-origin:50% 60%;transform:translateX(-50%) scale(var(--scale,.68))}
 .walk-building{top:10%;height:80%}
 .entrance{top:33%;height:56%;transform-origin:50% 44.64%}
-.portal{position:absolute;inset:0;perspective:var(--r);background:linear-gradient(#100a09,#452e24 65%,#170f0b);clip-path:inset(var(--y,50%) var(--x,50%));touch-action:pan-y}
+.portal{position:absolute;inset:0;perspective:var(--r);background:linear-gradient(#100a09,#452e24 65%,#170f0b);clip-path:inset(var(--y,50%) var(--x,50%) var(--threshold,50%));touch-action:pan-y}
 .camera{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(var(--r)) rotateY(var(--yaw,0deg));transition:transform .45s ease-out}
 .wall{position:absolute;left:8%;top:0;width:84%;height:100%;display:flex;align-items:center;justify-content:center;gap:1vw;padding-bottom:6vh;transform:rotateY(var(--angle,0deg)) translateZ(calc(-1 * var(--r)));background:radial-gradient(ellipse at 50% 12%,#a45a2b66,transparent 65%),repeating-linear-gradient(90deg,#291a14 0 12px,#180f0b 13px 16px);box-shadow:inset 0 0 8vw #000}
 .wall:before,.wall:after{content:'';position:absolute;left:0;right:0;top:10%;height:3px;background:#ffb676;box-shadow:0 4px 20px 4px #ff8137}
@@ -143,3 +143,7 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 .door-right .grip{right:var(--handle-x);translate:50%}
 @media(max-width:700px){.guard{height:min(78%,65vw)}}
 .door{color:rgb(255 255 255 / clamp(0,calc(1 - var(--doors)*5),1))}
+
+.dining{position:absolute;inset:0;z-index:1;pointer-events:none;background:url(dining.webp) center/cover;opacity:var(--dining,1);transform:scale(var(--advance,1))}
+@media(max-aspect-ratio:1/1){.dining{background-position:var(--table,30%) center}}
+@media(prefers-reduced-motion:reduce){.dining{transform:none;background-position:30% center}}

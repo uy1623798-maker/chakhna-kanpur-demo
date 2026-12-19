@@ -89,16 +89,22 @@ function openDoors(t,d,scale){
 }
 function render(){
  const progress=clamp(-tour.getBoundingClientRect().top/(tour.offsetHeight-stage.offsetHeight));
- walk(progress);
- const t=clamp(progress/.63),k=clamp((progress-.74)/.26);
+ walk(progress*.63/.49);
+ const t=clamp(progress/.49),k=clamp((progress-.74)/.26);
  const d=clamp((t-.36)/.27),z=clamp((t-.59)/.32),scale=.68+.65*clamp(t/.4)+z*z*4;
  const set=(k,v)=>stage.style.setProperty('--'+k,v);
  set('approach',clamp(t/.44));set('scale',scale);set('doors',d);set('gate',1-clamp((z-.24)*4));
- set('x',Math.max(0,50-gate.offsetWidth*scale/stage.clientWidth*50-z*z*50)+'%');
- set('y',Math.max(0,50-28*scale-z*30)+'%');
+ gate.hidden=t>=.88;
+ set('x',gate.hidden?'0%':Math.max(0,50-gate.offsetWidth*scale/stage.clientWidth*50-z*z*50)+'%');
+ set('y',Math.max(0,42-25*scale-z*30)+'%');
+ set('threshold',Math.max(0,58-31*scale-z*30)+'%');
  q('.portal').style.visibility=t<.355?'hidden':'visible';
  q('.walk-overlay').style.opacity=1-clamp(t*5);
- inside=t>=.88 && progress<.71;
+ const dining=progress>=.415 && progress<.605;
+ set('dining',1-clamp((progress-.55)/.055));
+ set('advance',1+.16*clamp((progress-.44)/.165));
+ set('table',24+48*clamp((progress-.4)/.175)+'%');
+ inside=progress>=.605 && progress<.71;
  if(inKitchen!==(k>=.99)){
   turn(0);
   inKitchen=k>=.99;
@@ -115,16 +121,18 @@ function render(){
  if(visible && k>.2 && film.paused)film.play().catch(()=>{film.controls=true;film.style.pointerEvents='auto'});
  if((!visible||k<=.2) && !film.paused)film.pause();
  q('.camera').style.transitionDuration=progress>=.71?'0s':'';
- controls.hidden=inside===false;gate.hidden=promptBtn.hidden=t>=.88;
+ controls.hidden=!inside;
+ promptBtn.hidden=progress>=.605;
+ promptBtn.textContent=dining?'Scroll to menu ↓':'Scroll to enter ↓';
  if(t<.88)openDoors(t,d,scale);
  q('.portal').inert=!inside;
  if(!inside&&!inKitchen)turn(0);
  skip.textContent=progress>=.71?'Back to menu ↑':inside?'Exit ↑':'Skip to menu ↘';
- q('#walk-status').textContent=progress>=.71?'04 — KITCHEN':inside?'03 — INSIDE':t>.32?'02 — ENTRANCE':'01 — OUTSIDE';
+ q('#walk-status').textContent=progress>=.71?'05 — KITCHEN':inside?'04 — MENU':dining?'03 — DINING':t>.32?'02 — ENTRANCE':'01 — OUTSIDE';
 }
 function travel(end){window.scrollTo({top:(end===true ? .65:Number(end))*(tour.offsetHeight-stage.offsetHeight),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
 skip.onclick=()=>travel(!inside);
-gate.onclick=promptBtn.onclick=()=>travel(true);
+gate.onclick=promptBtn.onclick=()=>travel(gate.hidden?true:.48);
 views.onclick=controls.onclick=e=>{if(e.target.hasAttribute('data-side'))turn(+e.target.dataset.side)};
 stage.onpointermove=e=>{
  if(!(inside||inKitchen)||e.pointerType!=='mouse'||e.clientY>innerHeight*.78||e.clientY<innerHeight*.12)return;
