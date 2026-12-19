@@ -43,6 +43,50 @@ function walk(progress){
  if(progress>=.55 || progress===0)distance=target;
  if(!tick)tick=requestAnimationFrame(animateWalk);
 }
+// Joint coordinates are in the original 360 x 720 uniform artwork.
+const guards=[...gate.querySelectorAll('.door')].map((door,i)=>{
+ const id='uniform'+i;
+ door.insertAdjacentHTML('beforeend','<i class="grip" aria-hidden="true"></i>');
+ gate.insertAdjacentHTML('beforeend',`<svg aria-hidden="true" class="guard guard-${i?'r':'l'}" viewBox="0 0 360 720">
+ <defs><image id="${id}" href="guard.webp" width="360" height="720"/></defs>
+ <use href="#${id}" clip-path="polygon(0 0,100% 0,100% 26%,64% 28%,52% 33%,51% 40%,100% 44%,100% 100%,0 100%)"/>
+ <use href="#${id}" clip-path="polygon(42% 20%,60% 20%,64% 29%,54% 34%,45% 30%)"/>
+ <use href="#${id}" clip-path="polygon(51% 30%,63% 28%,86% 32%,86% 39%,62% 38%)"/>
+ <use href="#${id}" clip-path="polygon(83% 31%,100% 31%,100% 40%,83% 40%)"/>
+ </svg>`);
+ const [,sleeve,arm,hand]=gate.lastElementChild.querySelectorAll('use');
+ return {sleeve,arm,hand};
+});
+function openDoors(t,d,scale){
+ const h=gate.offsetHeight;
+ if(!h)return;
+ const unit=gate.querySelector('.guard').getBoundingClientRect().height/(720*scale);
+ const reach=Math.min(96*unit,gate.offsetWidth*.16);
+ const y=1.03*h-460*unit;
+ gate.style.setProperty('--handle-top',y-10+'px');
+ gate.style.setProperty('--handle-x',reach-10+'px');
+ const u=clamp((t-.21)/.15),lift=u*u*(3-2*u);
+ const theta=d*105*Math.PI/180;
+ // Project the handle through the same perspective as the rotating doors.
+ const perspective=600/(600-reach*Math.sin(theta));
+ const x=234+(gate.offsetWidth/2+(reach*Math.cos(theta)-gate.offsetWidth/2)*perspective)/unit;
+ const palmY=260+(y-h/2)*(perspective-1)/unit;
+ const bend=(1-lift)*14-8*d;
+ const rad=bend*Math.PI/180;
+ const ex=166+40*Math.cos(rad)-57*Math.sin(rad);
+ const ey=165+40*Math.sin(rad)+57*Math.cos(rad);
+ const px=x*lift+209*(1-lift),py=palmY*lift+354*(1-lift);
+ const wristAngle=(1-lift)*64+10*d;
+ const wx=px-27*Math.cos(wristAngle*Math.PI/180);
+ const wy=py-27*Math.sin(wristAngle*Math.PI/180)-4;
+ const angle=Math.atan2(wy-ey,wx-ex)*180/Math.PI-19;
+ const length=Math.hypot(wx-ex,wy-ey)/103;
+ for(const {sleeve,arm,hand} of guards){
+  sleeve.setAttribute('transform',`rotate(${bend} 166 165)`);
+  arm.setAttribute('transform',`translate(${ex} ${ey}) rotate(${angle+19}) scale(${length} 1) rotate(-19) translate(-206 -222)`);
+  hand.setAttribute('transform',`translate(${px} ${py}) rotate(${wristAngle}) translate(-330 -260)`);
+ }
+}
 function render(){
  const progress=clamp(-tour.getBoundingClientRect().top/(tour.offsetHeight-stage.offsetHeight));
  walk(progress);
@@ -72,6 +116,7 @@ function render(){
  if((!visible||k<=.2) && !film.paused)film.pause();
  q('.camera').style.transitionDuration=progress>=.71?'0s':'';
  controls.hidden=inside===false;gate.hidden=promptBtn.hidden=t>=.88;
+ if(t<.88)openDoors(t,d,scale);
  q('.portal').inert=!inside;
  if(!inside&&!inKitchen)turn(0);
  skip.textContent=progress>=.71?'Back to menu ↑':inside?'Exit ↑':'Skip to menu ↘';
