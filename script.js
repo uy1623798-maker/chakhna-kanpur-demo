@@ -1,7 +1,8 @@
 const q=s=>document.querySelector(s);
 const tour=q('.walkthrough'),stage=q('.walk-stage'),controls=q('.room'),views=q('.views'),gate=q('.entrance'),skip=q('#skip'),promptBtn=q('.scroll-prompt');
 const clamp=x=>Math.max(0,Math.min(1,x));
-let inside=false,inKitchen=false,start,angle=0;
+const tables=q('.tables');
+let inDining=false,inside=false,inKitchen=false,start,angle=0;
 for(const [wall,items] of [['.left',[0,1,5,6]],['.right',[2,3,4,8]]]){
  for(const n of items){
  const tile=document.createElement('div');
@@ -11,7 +12,10 @@ for(const [wall,items] of [['.left',[0,1,5,6]],['.right',[2,3,4,8]]]){
  }}
 function turn(a){
  angle=Math.max(-1,Math.min(1,a));
- stage.style.setProperty(inKitchen?'--look':'--yaw',angle*90+'deg');
+ if(inDining){
+  stage.style.setProperty('--table',50-50*angle+'%');
+  stage.style.setProperty('--focus',Math.abs(angle));
+ }else stage.style.setProperty(inKitchen?'--look':'--yaw',angle*90+'deg');
  document.querySelectorAll('[data-side]').forEach(b=>b.classList.toggle('active',+b.dataset.side===Math.round(angle)));
 }
 const kitchen=q('.kitchen'),film=q('.kitchen video'),guests=q('.dining video'),board=q('.center a');
@@ -106,7 +110,11 @@ function render(){
  const dining=progress>=.415 && progress<.605;
  set('dining',1-clamp((progress-.55)/.055));
  set('advance',1+.16*clamp((progress-.44)/.165));
- set('table',24+48*clamp((progress-.4)/.175)+'%');
+ if(inDining!==dining){
+  turn(0);
+  inDining=dining;
+  tables.hidden=!dining;
+ }
  inside=progress>=.605 && progress<.71;
  if(inKitchen!==(k>=.99)){
   turn(0);
@@ -129,21 +137,21 @@ function render(){
  promptBtn.textContent=dining?'Scroll to menu ↓':'Scroll to enter ↓';
  if(t<.88)openDoors(t,d,scale);
  q('.portal').inert=!inside;
- if(!inside&&!inKitchen)turn(0);
+ if(!inside&&!inKitchen&&!inDining)turn(0);
  skip.textContent=progress>=.71?'Back to menu ↑':inside?'Exit ↑':'Skip to menu ↘';
  q('#walk-status').textContent=progress>=.71?'05 — KITCHEN':inside?'04 — MENU':dining?'03 — DINING':t>.32?'02 — ENTRANCE':'01 — OUTSIDE';
 }
 function travel(end){window.scrollTo({top:(end===true ? .65:Number(end))*(tour.offsetHeight-stage.offsetHeight),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
 skip.onclick=()=>travel(!inside);
 gate.onclick=promptBtn.onclick=()=>travel(gate.hidden?true:.48);
-views.onclick=controls.onclick=e=>{if(e.target.hasAttribute('data-side'))turn(+e.target.dataset.side)};
+tables.onclick=views.onclick=controls.onclick=e=>{if(e.target.hasAttribute('data-side'))turn(+e.target.dataset.side)};
 stage.onpointermove=e=>{
- if(!(inside||inKitchen)||e.pointerType!=='mouse'||e.clientY>innerHeight*.78||e.clientY<innerHeight*.12)return;
+ if(!(inside||inKitchen||inDining)||e.pointerType!=='mouse'||e.clientY>innerHeight*.78||e.clientY<innerHeight*.12)return;
  const x=e.clientX/innerWidth-.5;
  turn(-Math.sign(x)*clamp((Math.abs(x)-.16)/.26));
 };
 stage.ontouchstart=e=>start=e.touches[0];
-stage.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start.clientX;if((inside||inKitchen)&&Math.abs(dx)>Math.max(40,Math.abs(e.changedTouches[0].clientY-start.clientY)))turn(Math.round(angle)+Math.sign(dx))};
+stage.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start.clientX;if((inside||inKitchen||inDining)&&Math.abs(dx)>Math.max(40,Math.abs(e.changedTouches[0].clientY-start.clientY)))turn(Math.round(angle)+Math.sign(dx))};
 function visibleStage(){return stage.getBoundingClientRect().bottom>innerHeight/2}
-addEventListener('keydown',e=>{if(visibleStage()&&(inside||inKitchen)&&['ArrowLeft','ArrowRight'].includes(e.key))turn(Math.round(angle)+(e.key==='ArrowLeft'?1:-1))});
+addEventListener('keydown',e=>{if(visibleStage()&&(inside||inKitchen||inDining)&&['ArrowLeft','ArrowRight'].includes(e.key))turn(Math.round(angle)+(e.key==='ArrowLeft'?1:-1))});
 addEventListener('scroll',render,{passive:true});addEventListener('resize',render);render();
