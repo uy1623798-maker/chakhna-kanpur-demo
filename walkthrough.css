@@ -133,3 +133,12 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 .waiter{position:absolute;pointer-events:none;height:min(45dvh,68vw);aspect-ratio:264/512;transform-origin:50% 100%;background:url(stride.webp) 0 0/800% 400% no-repeat;filter:drop-shadow(0 6px 6px #0008)}
 .waiter:before{transform:translateX(var(--weight));content:"";position:absolute;bottom:-1%;left:10%;width:80%;height:6%;background:radial-gradient(ellipse,#000b,transparent 70%)}
 @media(prefers-reduced-motion:reduce){.waiter{display:none}}
+.entrance::before,.entrance::after{
+ content:"";position:absolute;z-index:2;bottom:-3%;height:min(79%,52vw);
+ aspect-ratio:1/2;background:url(guard.webp) center/contain no-repeat;
+ filter:drop-shadow(0 5px 4px #0009);pointer-events:none;
+ --pull:calc(var(--doors) * 30%);
+}
+.entrance::before{right:100%;transform-origin:32% bottom;transform:translateX(calc(36% - var(--pull))) rotate(calc(-3deg * var(--doors)))}
+.entrance::after{left:100%;transform-origin:68% bottom;transform:translateX(calc(var(--pull) - 36%)) scaleX(-1) rotate(calc(-3deg * var(--doors)))}
+@media(max-width:700px){.entrance::before,.entrance::after{height:min(78%,65vw)}}
