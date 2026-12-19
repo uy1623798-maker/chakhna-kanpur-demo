@@ -182,3 +182,6 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 .traffic i:before{content:"";position:absolute;inset:92% 9% -3%;background:radial-gradient(ellipse,#080502c9,transparent 70%);z-index:-1}
 .traffic i:after{content:"";position:absolute;width:36%;height:22%;left:79%;top:40%;background:radial-gradient(ellipse at left,#ffdc8b82,transparent 69%);transform:rotate(12deg);transform-origin:left}
 .traffic i+i:after{left:5%;top:53%;transform:scaleX(-1) rotate(12deg)}
+.pickup{position:absolute;pointer-events:none;left:min(72%,calc(50% + 310px));bottom:16%;width:min(34dvh,26vw);aspect-ratio:640/590;background:url(rider.webp) center/contain no-repeat;filter:drop-shadow(0 4px 3px #12090099);transform-origin:left bottom;transform:translate(calc(24vw * var(--approach)),calc(16dvh * var(--approach))) scale(calc(1 + var(--approach)));opacity:clamp(0,2 - var(--approach)*2.8,1)}
+.pickup:before{content:"";position:absolute;inset:90% 1% -4%;background:radial-gradient(ellipse,#100705ad,transparent 70%);z-index:-1}
+@media(max-width:700px) and (orientation:portrait){.pickup{left:65%;width:34%;bottom:12%}}
