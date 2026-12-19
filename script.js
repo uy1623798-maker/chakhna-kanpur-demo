@@ -29,7 +29,7 @@ function playTable(){
  }
 }
 board.onclick=e=>{e.preventDefault();travel(1)};
-const waiter=q('.waiter');
+const couple=q('.couple');
 let distance=0,target=0,tick=0,last=0;
 function animateWalk(now){
  const dt=Math.min(50,now-last);
@@ -42,13 +42,13 @@ function animateWalk(now){
  const lift=weight*weight;
  const depth=1/(1+.54*distance);
  const enter=clamp((distance-.64)/.36);
- waiter.hidden=distance===1;
- waiter.style.left=(50+8*(1-distance)**2)+'%';
- waiter.style.bottom=(4+5*distance+11*enter*enter)+'%';
- waiter.style.opacity=1-clamp((distance-.83)/.17);
- waiter.style.backgroundPosition=(frame%8*100/7)+'% '+Math.floor(frame/8)*100/3+'%';
- waiter.style.setProperty('--weight',weight*9+'%');
- waiter.style.transform='translateX(-50%) scale('+depth+') translate('+weight*2+'%,'+(-lift*.8)+'%) rotate('+weight*.65+'deg)';
+ couple.hidden=distance===1;
+ couple.style.left=(50+3*(1-distance)**2)+'%';
+ couple.style.bottom=(4+5*distance+11*enter*enter)+'%';
+ couple.style.opacity=1-clamp((distance-.83)/.17);
+ couple.style.backgroundPosition=(frame%8*100/7)+'% '+Math.floor(frame/8)*100/3+'%';
+ couple.style.setProperty('--weight',weight*3+'%');
+ couple.style.transform='translateX(-50%) scale('+depth+') translate('+weight*2+'%,'+(-lift*.8)+'%) rotate('+weight*.65+'deg)';
  tick=distance===target?0:requestAnimationFrame(animateWalk);
 }
 function walk(progress){
