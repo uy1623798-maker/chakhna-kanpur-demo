@@ -165,3 +165,31 @@ stage.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start.clientX;if((insi
 function visibleStage(){return stage.getBoundingClientRect().bottom>innerHeight/2}
 addEventListener('keydown',e=>{if(visibleStage()&&(inside||inKitchen||inDining)&&['ArrowLeft','ArrowRight'].includes(e.key))turn(Math.round(angle)+(e.key==='ArrowLeft'?1:-1))});
 addEventListener('scroll',render,{passive:true});addEventListener('resize',render);render();
+
+// Each wheel rolls through the same distance as its vehicle, including on resize.
+function rigVehicle(vehicle,asset,width,height,wheels){
+ const body='<image href="'+asset+'.webp" width="'+width+'" height="'+height+'"/>';
+ const parts=wheels.map(([x,y,radius,rim],i)=>{
+  const id=asset+'-rim-'+i;
+  const hub=asset==='auto' && i===1
+   ? '<g clip-path="url(#clean-hub)">'+body+'</g><g transform="translate(984 0) scale(-1 1)" clip-path="url(#clean-hub)">'+body+'</g>'
+   : body;
+  return `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${rim}"/></clipPath>
+   <g clip-path="url(#${id})"><g class="rim" style="transform-origin:${x}px ${y}px">${hub}</g></g>`;
+ });
+ // Keep the front suspension fixed over the moving auto wheel.
+ const fork=asset==='auto'?`<clipPath id="clean-hub"><rect x="492" y="230" width="34" height="64"/></clipPath><clipPath id="fork"><path d="M475 226 L484 225 L497 257 L498 266 L469 265 L469 261 L485 260 Z"/></clipPath><g clip-path="url(#fork)">${body}</g>`:'';
+ vehicle.innerHTML=`<svg viewBox="0 0 ${width} ${height}">${body}${parts.join('')}${fork}</svg>`;
+ const rims=vehicle.querySelectorAll('.rim');
+ const update=()=>{
+  const w=vehicle.getBoundingClientRect().width;
+  if(!w)return;
+  const distance=(1.05*w+1.02*innerWidth)*width/w;
+  rims.forEach((rim,i)=>rim.style.setProperty('--roll',distance/wheels[i][2]+'rad'));
+ };
+ update();
+ addEventListener('resize',update);
+}
+const vehicles=document.querySelectorAll('.traffic i');
+rigVehicle(vehicles[0],'auto',600,312,[[157,265,40,32],[492,262,37,30]]);
+rigVehicle(vehicles[1],'car',800,378,[[162,317,67,57],[688,318,67,57]]);
