@@ -13,8 +13,7 @@ for(const [wall,items] of [['.left',[0,1,5,6]],['.right',[2,3,4,8]]]){
 function turn(a){
  angle=Math.max(-1,Math.min(1,a));
  if(inDining){
-  stage.style.setProperty('--table',50-50*angle+'%');
-  stage.style.setProperty('--focus',Math.abs(angle));
+  stage.style.setProperty('--pan',-angle*90+'deg');
  }else stage.style.setProperty(inKitchen?'--look':'--yaw',angle*90+'deg');
  document.querySelectorAll('[data-side]').forEach(b=>b.classList.toggle('active',+b.dataset.side===Math.round(angle)));
 }
@@ -109,7 +108,6 @@ function render(){
  if(!showGuests && !guests.paused)guests.pause();
  const dining=progress>=.415 && progress<.605;
  set('dining',1-clamp((progress-.55)/.055));
- set('advance',1+.16*clamp((progress-.44)/.165));
  if(inDining!==dining){
   turn(0);
   inDining=dining;

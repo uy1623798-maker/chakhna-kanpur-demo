@@ -144,20 +144,16 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 @media(max-width:700px){.guard{height:min(78%,65vw)}}
 .door{color:rgb(255 255 255 / clamp(0,calc(1 - var(--doors)*5),1))}
 
-.dining{position:absolute;inset:0;z-index:1;pointer-events:none;background:url(dining.webp) center/cover;opacity:var(--dining,1);transform:scale(var(--advance,1))}
 
-.dining{
- --aim:var(--table,50%) 50%;
- background-position:var(--aim);
- transform-origin:var(--aim);
- transform:scale(calc(var(--advance,1) + .52 * var(--focus,0)));
- transition:transform .45s ease-out,transform-origin .45s ease-out,background-position .45s ease-out;
-}
-.dining video{width:100%;height:100%;object-fit:cover;display:block;object-position:var(--aim);transition:object-position .45s ease-out}
+.dining{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--dining,1);overflow:hidden;container-type:inline-size}
+.dining-camera{position:absolute;inset:0;transform-style:preserve-3d;transform:perspective(50cqw) translateZ(50cqw) rotateY(var(--pan,0deg));transition:transform .55s ease-out}
+.dining-camera>div{position:absolute;inset:0 -1px;backface-visibility:hidden;transform:rotateY(var(--side,0deg)) translateZ(-50cqw);background-position:center;background-size:cover}
+.booth{--side:90deg;background-image:url(booth.webp)}
+.window-seat{--side:-90deg;background-image:url(window.webp)}
+.aisle{background-image:url(dining.webp)}
+.dining video{width:100%;height:100%;object-fit:cover;display:block}
 .tables{bottom:9%;white-space:nowrap}
 .tables button{background:#100a09ed}
-@media(max-aspect-ratio:1/1){
- .dining{transform:scale(var(--advance,1));--aim:calc(15% + var(--table,50%) * .7) 50%}
-}
+@media(max-aspect-ratio:1/1){.dining-camera .booth{background-position:16% center}.dining-camera .window-seat{background-position:86% center}}
 @media(max-height:550px){.tables{bottom:16%}}
-@media(prefers-reduced-motion:reduce){.dining{transition:none}.dining video{display:none}}
+@media(prefers-reduced-motion:reduce){.dining-camera{transition:none}.dining video{display:none}}
