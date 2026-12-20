@@ -34,21 +34,23 @@ let distance=0,target=0,tick=0,last=0;
 function animateWalk(now){
  const dt=Math.min(50,now-last);
  last=now;
- distance+=(target-distance)*(1-Math.exp(-dt/64));
+ distance+=(target-distance)*(1-Math.exp(-dt/95));
  if(Math.abs(target-distance)<.0004)distance=target;
- const phase=distance*4;
+ const phase=distance*3.5+.25;
+ const laughing=distance>.15 && distance<.69;
+ couple.classList.toggle('laugh',laughing);
  const frame=Math.floor(phase*32)%32;
- const weight=Math.sin(phase*2*Math.PI);
- const lift=weight*weight;
+ const weight=Math.cos(phase*2*Math.PI);
+ const lift=1-weight*weight;
  const depth=1/(1+.54*distance);
  const enter=clamp((distance-.64)/.36);
  couple.hidden=distance===1;
  couple.style.left=(50+3*(1-distance)**2)+'%';
  couple.style.bottom=(4+5*distance+11*enter*enter)+'%';
  couple.style.opacity=1-clamp((distance-.83)/.17);
- couple.style.backgroundPosition=(frame%8*100/7)+'% '+Math.floor(frame/8)*100/3+'%';
+ couple.style.setProperty('--step', (frame%8*100/7)+'% '+Math.floor(frame/8)*100/3+'%');
  couple.style.setProperty('--weight',weight*3+'%');
- couple.style.transform='translateX(-50%) scale('+depth+') translate('+weight*2+'%,'+(-lift*.8)+'%) rotate('+weight*.65+'deg)';
+ couple.style.transform='translateX(-50%) scale('+depth+') translate('+weight*1.1+'%,'+(-lift*.45)+'%) rotate('+weight*.32+'deg)';
  tick=distance===target?0:requestAnimationFrame(animateWalk);
 }
 function walk(progress){
