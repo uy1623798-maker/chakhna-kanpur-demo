@@ -1,0 +1,19 @@
+.owner-section{background:#090707;color:#fff8ef;border-block:1px solid #392d26}
+.owner-section .wrap{display:grid;grid-template-columns:clamp(195px,21vw,280px) 1fr;align-items:center;gap:clamp(40px,7vw,110px);padding-block:clamp(40px,5vw,72px)}
+.owner-photo{aspect-ratio:1;border-radius:50%;background:#a97d14 url(owner-reference.png) 10.13% 53.42% / 581.54% auto no-repeat;box-shadow:0 0 0 5px #99761b}
+.owner-section .eyebrow{color:#ffd343;font-size:14px}
+.owner-section .wrap h2{font:800 clamp(28px,4vw,48px)/1.1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.01em;margin:12px 0 16px}
+.owner-section .wrap p{color:#e0d7cf;max-width:68ch;line-height:1.65;margin:0 0 22px}
+.owner-links{display:flex;flex-wrap:wrap;gap:16px 24px;font-style:normal}
+.owner-links a{display:flex;align-items:center;gap:10px;color:#f5e8db;text-decoration:none;padding-block:3px}
+.owner-links svg{width:20px;height:20px;flex:none;stroke:#ff5343;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.owner-links .chat{color:#49df7b}
+.owner-links .chat svg{stroke:currentColor}
+.owner-links a:hover{text-decoration:underline;text-underline-offset:5px}
+@media(max-width:780px){
+ .owner-section .wrap{grid-template-columns:100%;text-align:center;gap:28px}
+ .owner-photo{width:min(56vw,230px);margin:auto}
+ .owner-links{flex-direction:column;align-items:center;gap:10px}
+ .owner-section .wrap p{font-size:16px;margin-inline:auto}
+ .owner-links a:first-child{flex-direction:column}
+}
