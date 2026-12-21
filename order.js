@@ -28,54 +28,6 @@ const menu = [
   ["Veg Hakka Noodles", [89], "Veg", "Noodles"],
   ["Chicken Hakka Noodles", [109], "Non-Veg", "Noodles"]
 ];
-// Center and square width of each category photo on the 900 x 1600 printed menu.
-const photos = {
-  "Soups": [
-    230,
-    433,
-    104
-  ],
-  "Veg starters": [
-    640,
-    450,
-    105
-  ],
-  "Chicken starters (dry)": [
-    224,
-    691,
-    105
-  ],
-  "Chicken starters (saucy)": [
-    642,
-    708,
-    96
-  ],
-  "Tandoori (veg)": [
-    214,
-    926,
-    100
-  ],
-  "Tandoori (non-veg)": [
-    640,
-    935,
-    96
-  ],
-  "Egg": [
-    130,
-    1242,
-    166
-  ],
-  "Chinese rice": [
-    427,
-    1270,
-    130
-  ],
-  "Noodles": [
-    733,
-    1250,
-    160
-  ]
-};
 const root=document.querySelector('#order'), get=s=>root.querySelector(s);
 const cart=new Map(), dialog=get('dialog'), form=get('form'), fields=form.elements;
 let category='All';
@@ -95,12 +47,10 @@ function step(key){
 function list(){
  const term=get('input').value.trim().toLowerCase();
  const ids=menu.map((_,i)=>i).filter(i=>(category==='All'||menu[i].slice(2).includes(category))&&menu[i][0].toLowerCase().includes(term));
- get('.found').textContent=ids.length?ids.length+' dishes · '+category+' · Category photos from the printed menu':'No matches. Try another dish or category.';
+ get('.found').textContent=ids.length?ids.length+' dishes · '+category+' · AI food illustrations':'No matches. Try another dish or category.';
  get('.choices').innerHTML=ids.map(i=>{
  const [name,prices,diet,group]=menu[i];
- const [x,y,w]=photos[group];
- const position=`${100*(x-w/2)/(900-w)}% ${100*(y-w/2)/(1600-w)}%`;
- const photo=`<div class="dish-photo" aria-hidden="true"><span style="background-image:url(chakhna-menu.jpg);background-size:${90000/w}% auto;background-position:${position}"></span></div>`;
+ const photo=`<div class="dish-photo" aria-hidden="true"><span style="background-image:url(food-${Math.floor(i/9)}.webp);background-position:${i%3*50}% ${Math.floor(i%9/3)*50}%"></span></div>`;
  const options=prices.map((price,j)=>{
   const key=i+'-'+j;
   return `<div class="rate"><strong>₹${price}</strong><div data-key="${key}">${step(key)}</div></div>`;

@@ -92,3 +92,35 @@ html:has(#order:target){scroll-behavior:auto}
  #order .rate{gap:4px}
  #order .qty button{width:29px}
 }
+/* Printed oak menu and individual dish illustrations */
+#order .dish-photo{border-radius:50%;box-shadow:0 4px 8px #270e0470,0 0 0 2px #613718}
+#order .dish-photo span{background-size:300% auto;transform:scale(1.13)}
+#order .tempt .dish-photo span{transform:scale(1.04)}
+#order .choices article,.inner #printed{
+ color:#311707;background:linear-gradient(115deg,#fff0c24d,#bf6c2112),url(oak.webp) center/720px auto;
+ border:2px solid #875027;outline:1px solid #6a321d8a;outline-offset:-6px;
+ box-shadow:inset 0 2px 3px #fff3bbbd,inset 0 -4px 6px #4920004a,0 4px 0 #78421f,0 9px 15px #42180033;
+ text-shadow:0 1px #ffe3ad99
+}
+#order .choices{gap:20px 14px}
+#order .choices article:nth-child(3n){background-position:20% 20%}
+#order .choices article:nth-child(3n+1){background-position:70% 80%}
+#order .choices h4{font: bold 21px/1.08 Georgia,serif}
+#order article small{color:#711a0b;font-weight:900}
+#order article .Veg{color:#13401a}
+#order .add,#order .filters button[aria-pressed=true]{background:#34190d;color:#fff2cd;border-color:#34190d}
+#order .add:hover{background:#92250d}
+#order .rate strong{font-size:17px}
+#order .choices:empty{display:none}
+.inner #printed{width:1040px;max-width:94%;border-radius:24px;padding:clamp(20px,4vw,58px);outline:4px double #613212;outline-offset:-13px;background-size:cover;font-family:Georgia,serif}
+.oak-title,.oak-end{text-align:center}
+.oak-title small,.oak-title b{font:800 12px system-ui;letter-spacing:.2em}
+.oak-title h2{font:bold clamp(42px,8vw,94px)/1 Georgia,serif;letter-spacing:-.06em;margin:10px 0;color:#541909}
+.oak-list{columns:340px 2;column-gap:5%;margin:32px 0}
+.oak-list section{break-inside:avoid;padding-bottom:23px}
+.oak-list h3{font:bold 22px Georgia,serif;border-bottom:3px double #663209;color:#621809;padding-bottom:6px;margin:0 0 10px}
+.oak-list section div{display:flex;align-items:baseline;gap:5px;line-height:1.3;margin:9px 0;font-weight:600}
+.oak-list i{flex:1;border-bottom:2px dotted #5123049c}
+.oak-list strong{white-space:nowrap}
+.oak-end a{color:inherit;font-weight:bold}
+@media(max-width:480px){.oak-list section div,.oak-end{font-size:14px}.oak-title small{letter-spacing:.12em}#order .choices h4{font-size:18px}}
