@@ -30,8 +30,14 @@ const menu = [
 ];
 const root=document.querySelector('#order'), get=s=>root.querySelector(s);
 const cart=new Map(), dialog=get('dialog'), form=get('form'), fields=form.elements;
-let category='All';
-const categories=['All','Veg','Non-Veg',...new Set(menu.map(d=>d[3]))];
+const categories=['All','Veg','Non-Veg',...new Set(menu.map(d=>d[3])),'Chicken','Tandoori'];
+const requested=new URLSearchParams(location.search).get('category');
+let category=categories.includes(requested)?requested:'All';
+function matchesCategory([name,,diet,group]){
+ if(category==='Tandoori')return group.startsWith('Tandoori');
+ if(category==='Chicken'||category==='Egg')return name.includes(category);
+ return category==='All'||diet===category||group===category;
+}
 // The printed menu lists two rates for some dishes without naming the portions.
 function item(key){
  const [i,j]=key.split('-');
@@ -46,7 +52,7 @@ function step(key){
 }
 function list(){
  const term=get('input').value.trim().toLowerCase();
- const ids=menu.map((_,i)=>i).filter(i=>(category==='All'||menu[i].slice(2).includes(category))&&menu[i][0].toLowerCase().includes(term));
+ const ids=menu.map((_,i)=>i).filter(i=>matchesCategory(menu[i])&&menu[i][0].toLowerCase().includes(term));
  get('.found').textContent=ids.length?ids.length+' dishes · '+category+' · AI food illustrations':'No matches. Try another dish or category.';
  get('.choices').innerHTML=ids.map(i=>{
  const [name,prices,diet,group]=menu[i];
@@ -58,7 +64,7 @@ function list(){
  return `<article>${photo}<div><small class="${diet}">${diet} · ${group}</small><h4>${name}</h4></div><div class="amount" data-id="${i}">${options}</div></article>`;
  }).join('');
 }
-get('.filters').innerHTML=categories.map((c,i)=>'<button aria-pressed="'+(!i)+'">'+c+'</button>').join('');
+get('.filters').innerHTML=categories.map(c=>'<button aria-pressed="'+(c===category)+'">'+c+'</button>').join('');
 get('input').oninput=list;
 let total=0;
 function basket(){
