@@ -116,16 +116,21 @@ function render(){
  stage.classList.toggle('past-road',progress>.08);
  walk(progress*.63/.49);
  const t=clamp(progress/.49),k=clamp((progress-.74)/.26);
- const d=clamp((t-.36)/.27),z=clamp((t-.59)/.32),scale=.68+.65*clamp(t/.4)+z*z*4;
+ const d=clamp((t-.36)/.27),z=clamp((t-.63)/.25),scale=.68+.65*clamp(t/.4)+z*z*4;
  const set=(k,v)=>stage.style.setProperty('--'+k,v);
  set('approach',clamp(t/.44));set('scale',scale);set('doors',d);set('gate',1-clamp((z-.24)*4));
  gate.hidden=t>=.88;
- set('x',gate.hidden?'0%':Math.max(0,50-gate.offsetWidth*scale/stage.clientWidth*50-z*z*50)+'%');
- set('y',Math.max(0,42-25*scale-z*30)+'%');
- set('threshold',Math.max(0,58-31*scale-z*30)+'%');
- q('.portal').style.visibility=t<.355?'hidden':'visible';
+ // Keep the reveal inside the transformed door frame until the entrance fades.
+ const frame=gate.getBoundingClientRect(), viewport=stage.getBoundingClientRect();
+ const inset=px=>Math.max(0,px)*(1-clamp((z-.49)/.48))+'px';
+ set('x',gate.hidden?'0px':inset(frame.left-viewport.left));
+ set('y',gate.hidden?'0px':inset(frame.top-viewport.top));
+ set('threshold',gate.hidden?'0px':inset(viewport.bottom-frame.bottom));
+ const open=d===1;
+ q('.portal').style.visibility=open?'visible':'hidden';
+ q('.portal').style.opacity=clamp((t-.63)/.055);
  q('.walk-overlay').style.opacity=1-clamp(t*5);
- const showGuests=t>=.355 && progress<.605 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const showGuests=open && progress<.605 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(showGuests!==showDining){
   showDining=showGuests;
   playTable();
