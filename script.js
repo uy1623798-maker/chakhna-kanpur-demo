@@ -30,6 +30,9 @@ function playTable(){
 }
 board.onclick=e=>{e.preventDefault();travel(1)};
 const couple=q('.couple');
+const smileImage=new Image();
+smileImage.onload=()=>couple.classList.add('smile-ready');
+smileImage.src='smiles.webp';
 let distance=0,target=0,tick=0,last=0;
 function animateWalk(now){
  const dt=Math.min(50,now-last);

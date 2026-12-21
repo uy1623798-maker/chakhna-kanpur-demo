@@ -184,8 +184,8 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 .couple>*{position:absolute;inset:0;background:url(steps.webp) var(--step,0% 0%)/800% 400% no-repeat;transition:opacity .14s ease}
 .couple i{left:4%;right:4%}
 .couple b{background-image:url(smiles.webp);opacity:0}
-.couple.laugh i{opacity:0}
-.couple.laugh b{opacity:1}
+.couple.smile-ready.laugh i{opacity:0}
+.couple.smile-ready.laugh b{opacity:1}
 
 .walk-stage:not(.near-entry) :is(.couple b,.aisle,.booth,.window-seat){background-image:none}
 
