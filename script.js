@@ -195,3 +195,11 @@ function rigVehicle(vehicle,asset,width,height,wheels){
 const vehicles=document.querySelectorAll('.traffic i');
 rigVehicle(vehicles[0],'auto',600,312,[[157,265,40,32],[492,262,37,30]]);
 rigVehicle(vehicles[1],'car',800,378,[[162,317,67,57],[688,318,67,57]]);
+
+const nearby=new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting){
+  entry.target.classList.add('nearby');
+  nearby.unobserve(entry.target);
+ }
+},{rootMargin:'600px'});
+nearby.observe(q('.takeout'));

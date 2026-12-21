@@ -46,15 +46,17 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="icon" href="logo.jpg" type="image/jpeg">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="walkthrough.css?v=room31">
-  <link rel="preload" as="image" href="couple-walk.webp">
-  <link rel="preload" as="image" href="kitchen.webp" fetchpriority="low">
-  <script defer src="script.js?v=room30"></script>
-  <link rel="stylesheet" href="home.css?v=17">
-</head>
+  <link rel="stylesheet" href="walkthrough.css?v=room32">
+  <link rel="preload" as="image" href="steps.webp">
+  <link rel="preload" as="image" href="market.webp" fetchpriority="high">
+  <script defer src="script.js?v=room32"></script>
+  <link rel="stylesheet" href="home.css?v=18">
+<link rel="stylesheet" href="order.css?v=2">
+<script defer src="order.js?v=2"></script>
+<script defer src='steam.js'></script></head>
 <body>
   <main>
     <noscript><a href="menu.html">Chakhna menu and directions · Indira Nagar, Kanpur</a></noscript>
@@ -63,22 +65,22 @@
         <div class="walk-sky"></div>
         <div class="walk-building" aria-hidden="true"><div class="building-sign"><div class="shop-logo"></div></div><div class="building-stripes"></div><div class="building-left">CRUNCHY<br>SPICY<br>TANGY</div><div class="building-right">INDIAN ✹ CHINESE ✹ SNACKS</div></div>
 
-<div class="portal"><div class="dining" role="img" aria-label="Illustrative restaurant footage of guests dining"><div class="dining-camera"><div class="booth"><video muted playsinline loop preload="none" poster="cafe1.webp" src="cafe1.mp4" aria-hidden="true"></video></div><div class="window-seat"><video muted playsinline loop preload="none" poster="cafe2.webp" src="cafe2.mp4" aria-hidden="true"></video></div><div class="aisle"><video muted playsinline loop preload="none" poster="cafe0.webp" src="cafe0.mp4" aria-hidden="true"></video></div></div></div>
+<div class="portal"><div class="dining" role="img" aria-label="Illustrative restaurant footage of guests dining"><div class="dining-camera"><div class="booth"><video muted playsinline loop preload="none" data-poster="cafe1.webp" src="cafe1.mp4" aria-hidden="true"></video></div><div class="window-seat"><video muted playsinline loop preload="none" data-poster="cafe2.webp" src="cafe2.mp4" aria-hidden="true"></video></div><div class="aisle"><video muted playsinline loop preload="none" data-poster="cafe0.webp" src="cafe0.mp4" aria-hidden="true"></video></div></div></div>
  <div class="camera">
   <div class="wall left"></div>
-  <div class="wall center"><a aria-label="Enter the Chakhna kitchen" href="menu.html" target="_blank" rel="noopener"><img src="board.png" alt="Chakhna menu with pakoda, paneer, chicken and masala papad"></a></div>
+  <div class="wall center"><a aria-label="Enter the Chakhna kitchen" href="menu.html" target="_blank" rel="noopener"><img src="board.webp" decoding="async" alt="Chakhna menu with pakoda, paneer, chicken and masala papad"></a></div>
   <div class="wall right"></div>
  </div>
 </div>
 <div class="kitchen" hidden>
- <div class="kc"><div class="prep"></div><div class="stove"></div><div class="cook"><video aria-label="Cooking at the wok" src="kitchen.mp4" muted playsinline loop preload="metadata"></video></div></div>
+ <div class="kc"><div class="prep"></div><div class="stove"></div><div class="cook"><video aria-label="Cooking at the wok" src="kitchen.mp4" muted playsinline loop preload="none"></video></div></div>
  <div class="panel first"></div><div class="panel second"></div>
 </div>
 <button class="entrance" aria-label="Enter Chakhna"><span class="door door-left">PUSH</span><span class="door door-right">TO ENTER</span></button>
 <div class="pickup" aria-hidden="true"></div><div class="couple" aria-hidden="true"><i></i><b></b></div>
 <div class="traffic" aria-hidden="true"><i></i><i></i></div>
 <div class="walk-overlay"><div class="walk-step step-one"><div class="hero-brand-line"><img class="hero-logo" src="logo.jpg" alt="Chakhna logo" width="76" height="76"><p class="eyebrow">INDIRA NAGAR · KANPUR</p></div><h1 aria-label="Come a little closer. Chakhna Food and Snacks in Indira Nagar, Kanpur">Come a little <em>closer.</em></h1><p>Scroll into Chakhna. The good stuff is inside.</p></div></div>
-<div class="walk-hud"><span>CHAKHNA / KANPUR</span><span id="walk-status">01 — OUTSIDE</span><div class="quick"><a href="#about">About ↓</a><button id="skip">Skip to menu ↘</button></div></div>
+<div class="walk-hud"><span>CHAKHNA / KANPUR</span><span id="walk-status">01 — OUTSIDE</span><div class="quick"><a href="#order">Order</a><a href="#about">About ↓</a><button id="skip">Skip to menu ↘</button></div></div>
 <button class="scroll-prompt">Scroll to enter ↓</button>
 <nav class="tables controls" hidden aria-label="Dining views"><button data-side="1">← Left table</button> <button data-side="0">Dining</button> <button data-side="-1">Right table →</button></nav>
 <nav class="views controls" hidden aria-label="Kitchen views"><button data-side="1">← Prep</button> <button data-side="0">Kitchen</button> <button data-side="-1">Stove →</button></nav>
@@ -92,7 +94,7 @@
  <h2>Meet at the<br><em>red counter.</em></h2>
  <p>Look for the red Chakhna sign near the CNG pump on Indira Nagar Road. Stop by for a quick bite or pick up a few plates to share with friends.</p>
  <p>Start with crunchy bhunja and masala papad. For something hot, try pakoda, paneer or chicken from the snack board.</p>
- <div class="actions"><a href="https://www.swiggy.com/city/kanpur/chakhna-kakadeo-cng-pump-indira-nagar-rest956035">Order on Swiggy ↗</a><a href="menu.html">View menu →</a></div></div>
+ <div class="actions"><a href="https://www.swiggy.com/city/kanpur/chakhna-kakadeo-cng-pump-indira-nagar-rest956035">Order on Swiggy ↗</a><a href="#order">Build order →</a></div></div>
 </section>
 <section class="plates" id="food">
  <small>FROM THE MENU &nbsp; / &nbsp; VEG + NON-VEG</small>
@@ -103,6 +105,27 @@
  <figure><div style="--x:93.55%"></div><figcaption>Paneer</figcaption></figure>
  </div>
 </section>
+<section id="order" aria-labelledby="order-title">
+<header><div><small>CHAKHNA &nbsp; / &nbsp; ONLINE ORDERING</small><h2 id="order-title">Build your <em>feast.</em></h2></div>
+<input type="search" placeholder="Search for a dish" aria-label="Search dishes"></header>
+<div class="filters" aria-label="Menu categories"></div>
+<div class="catalog"><div><p class="found" aria-live="polite"></p><div class="choices"></div></div>
+<aside class="basket"><h3>Your order</h3><div class="lines"></div>
+<div class="subtotal" aria-live="polite"></div>
+<p>Estimated from Swiggy prices. Confirm availability, final prices and any delivery charges with Chakhna.</p>
+<button class="review" disabled>Review order →</button>
+</aside></div>
+<a class="full-list" href="https://www.swiggy.com/city/kanpur/chakhna-kakadeo-cng-pump-indira-nagar-rest956035">Full Swiggy menu ↗</a>
+<dialog aria-labelledby="review-title"><form>
+<button type="button" class="dismiss" aria-label="Close">×</button><h3 id="review-title">Review order</h3>
+<div class="summary"></div>
+<label>Your name<input name="customer" required maxlength="55" autocomplete="name"></label>
+<label>Order type<select name="mode"><option>Pickup</option><option>Delivery request</option></select></label>
+<label hidden>Delivery address<textarea name="address" maxlength="240"></textarea></label>
+<label>Special instructions (optional)<input name="notes" maxlength="150"></label>
+<p class="info"></p><button class="send"></button>
+<textarea hidden readonly aria-label="Order message"></textarea>
+</form></dialog></section>
 <section class="takeout"><div><small>CHAKHNA AT HOME</small><h2>Hungry already?</h2>
 <a href="https://www.swiggy.com/city/kanpur/chakhna-kakadeo-cng-pump-indira-nagar-rest956035">Order online on Swiggy ↗</a></div></section>
 </main>
