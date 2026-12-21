@@ -44,11 +44,27 @@ function item(key){
  const [dish,prices]=menu[i], price=prices[j];
  return {name:prices.length>1?dish+' (₹'+price+')':dish,price};
 }
-function step(key){
+const best=document.querySelector('#best-sellers');
+function step(key,featured=false){
  const {name}=item(key);
  return cart.has(key)
   ? `<div class="qty"><button data-less="${key}" aria-label="Remove one ${name}">−</button>${cart.get(key)}<button data-more="${key}" aria-label="Add one ${name}">+</button></div>`
-  : `<button class="add" data-more="${key}" aria-label="Add ${name}">Add +</button>`;
+  : `<button class="add" data-more="${key}" aria-label="Add ${name}">${featured?'+ Add to Cart':'Add +'}</button>`;
+}
+function renderBest(){
+ if(!best)return;
+ const picks=['Chicken Lollipop','Chicken Popcorn','Chilli Chicken','Dragon Chicken','Chilli Potato','Paneer Tikka','Chilli Paneer'];
+ best.querySelector('.best-grid').innerHTML=picks.map(name=>{
+  const i=menu.findIndex(d=>d[0]===name);
+  if(i<0)return '';
+  const [,prices,diet]=menu[i];
+  const rates=prices.map((price,j)=>{
+   const key=i+'-'+j;
+   return `<div class="best-rate"><strong>₹${price}</strong><div data-key="${key}">${step(key,true)}</div></div>`;
+  }).join('');
+  return `<article><div class="best-photo"><span style="background-image:url(food-${Math.floor(i/9)}.webp);background-position:${i%3*50}% ${Math.floor(i%9/3)*50}%"></span><small class="${diet}">${diet}</small></div>
+   <h3>${name}</h3><div class="best-rates">${rates}</div></article>`;
+ }).join('');
 }
 function list(){
  const term=get('input').value.trim().toLowerCase();
@@ -74,10 +90,15 @@ function basket(){
   return '<div class="row"><div>'+name+'<br>₹'+price*n+'</div>'+step(i)+'</div>';
  }).join('')||'<p>Add dishes to start your order.</p>';
  get('.subtotal').textContent=count+(count===1?' item':' items')+' · ₹'+total;
+ if(best){
+  const review=best.querySelector('.best-foot button');
+  review.hidden=!count;
+  review.textContent='Review cart · ₹'+total+' →';
+ }
  get('.review').disabled=!count;
  get('.review').textContent=count?'Review order · ₹'+total+' →':'Review order →';
 }
-root.addEventListener('click',e=>{
+function handleOrderClick(e){
  const b=e.target.closest('button');if(!b)return;
  if(b.closest('.filters')){
   category=b.textContent;
@@ -89,9 +110,17 @@ root.addEventListener('click',e=>{
  const n=(cart.get(i)||0)+(b.hasAttribute('data-more')?1:-1);
  if(n>0)cart.set(i,n);else cart.delete(i);
  try{sessionStorage.setItem(basketKey,JSON.stringify([...cart]))}catch{}
- const cell=get('[data-key="'+i+'"]');if(cell)cell.innerHTML=step(i);
+ for(const area of [root,best]){
+  const cell=area?.querySelector('[data-key="'+i+'"]');
+  if(cell)cell.innerHTML=step(i,area===best);
+ }
  basket();
-});
+}
+root.addEventListener('click',handleOrderClick);
+if(best){
+ best.addEventListener('click',handleOrderClick);
+ best.querySelector('.best-foot button').onclick=()=>get('.review').click();
+}
 get('.review').onclick=()=>{
  get('.summary').textContent=[...cart].map(([i,n])=>n+' × '+item(i).name+'   ₹'+item(i).price*n).join('\n')+'\nEstimated total   ₹'+total;
  get('.info').textContent='Demo only · Preview your WhatsApp message. No order will be sent.';
@@ -125,7 +154,7 @@ function restoreBasket(){
    if(/^\d+-\d+$/.test(key)&&Number.isSafeInteger(count)&&count>0&&item(key).price)cart.set(key,count);
   }
  }catch{cart.clear()}
- list();basket();
+ renderBest();list();basket();
 }
 restoreBasket();
 window.addEventListener('pageshow',event=>{if(event.persisted)restoreBasket()});
