@@ -15,7 +15,7 @@ function turn(a){
  if(inDining){
   stage.style.setProperty('--pan',-angle*90+'deg');
   playTable();
- }else stage.style.setProperty(inKitchen?'--look':'--yaw',angle*90+'deg');
+ }else stage.style.setProperty(inKitchen?'--look':'--yaw',-angle*90+'deg');
  document.querySelectorAll('[data-side]').forEach(b=>b.classList.toggle('active',+b.dataset.side===Math.round(angle)));
 }
 const kitchen=q('.kitchen'),film=q('.kitchen video'),guests=document.querySelectorAll('.dining video'),board=q('.center a');
@@ -104,6 +104,13 @@ function openDoors(t,d,scale){
 }
 function render(){
  const progress=clamp(-tour.getBoundingClientRect().top/(tour.offsetHeight-stage.offsetHeight));
+ if(progress>0 && !stage.classList.contains('near-entry')){
+  stage.classList.add('near-entry');
+  guests.forEach(clip=>clip.poster=clip.dataset.poster);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   q('.aisle video').preload='auto';
+ }
+ stage.classList.toggle('past-road',progress>.08);
  walk(progress*.63/.49);
  const t=clamp(progress/.49),k=clamp((progress-.74)/.26);
  const d=clamp((t-.36)/.27),z=clamp((t-.59)/.32),scale=.68+.65*clamp(t/.4)+z*z*4;
