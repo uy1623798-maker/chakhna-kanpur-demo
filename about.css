@@ -17,3 +17,4 @@
  .owner-section .wrap p{font-size:16px;margin-inline:auto}
  .owner-links a:first-child{flex-direction:column}
 }
+.about-intro{text-align:center} .about-intro p{margin-inline:auto}
