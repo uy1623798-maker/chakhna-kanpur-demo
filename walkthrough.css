@@ -198,3 +198,20 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
  .scroll-prompt{background:#130e0cbf;padding:9px;border-radius:20px}
  .tables{bottom:11%}
 }
+[data-light=day] .walk-sky{
+ background-image:linear-gradient(#11203240,transparent 35%,transparent 78%,#251d1729),url(market-day.webp)
+}
+[data-light=day] .walk-building{filter:brightness(1.22);box-shadow:14px 20px 32px #1e100896}
+[data-light=day] .traffic i:after{opacity:0}
+[data-light=day] :is(.guard,.pickup,.couple){filter:brightness(1.13) drop-shadow(3px 5px 4px #20150770)}
+[data-light=twilight] .walk-sky{
+ background-image:linear-gradient(160deg,#ff914787,#f78c3226 48%,#411b302b 75%,#1a0d2766),url(market.webp)
+}
+[data-light=twilight] .walk-building{box-shadow:0 -6px 36px #ffb86044,0 24px 48px #130904ad}
+[data-light=night] .walk-sky{
+ background-image:linear-gradient(#020822d9,#04122b96 32%,#05102726 54%,#03061766 85%,#030614ad),url(market.webp)
+}
+[data-light=night] .building-sign{box-shadow:0 6px 26px #ff402f66}
+[data-light=night] .shop-logo{filter:brightness(1.3)}
+[data-light=night] .building-stripes{filter:drop-shadow(0 5px 8px #ffaf5d99)}
+[data-light=night] .door{box-shadow:inset 0 0 0 3px #f85236,inset 0 0 26px #f5583044}
