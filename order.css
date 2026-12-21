@@ -83,3 +83,12 @@ html:has(#order:target){scroll-behavior:auto}
 @keyframes pop-in{from{transform:translateY(6px) scale(.86);opacity:0}}
 @media(prefers-reduced-motion:reduce){.tempt:after{animation:none!important}.tempt *{transition:none!important}}
 @media(max-width:780px){#order .basket{z-index:4}}
+
+#order .amount{display:grid;gap:6px}
+#order .rate{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#order .rate strong{font-variant-numeric:tabular-nums}
+@media(max-width:370px){
+ #order .choices article{grid-template-columns:22vw 1fr;gap:8px;padding:9px}
+ #order .rate{gap:4px}
+ #order .qty button{width:29px}
+}

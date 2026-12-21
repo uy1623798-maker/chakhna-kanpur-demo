@@ -1,11 +1,16 @@
 <!doctype html>
 <html lang="en"><head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Chakhna Menu | Indira Nagar, Kanpur</title>
-  <meta name="description" content="Browse the Chakhna menu with soups, starters, tandoori dishes, fried rice and noodles. Find directions to Indira Nagar, Kanpur.">
-  <link rel="canonical" href="https://uy1623798-maker.github.io/chakhna-kanpur-demo/menu.html">
-  <meta property="og:type" content="website">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu | Chakhna Kanpur</title>
+<meta name="description" content="Search Chakhna Kanpur’s printed menu, compare prices and build a demo order.">
+<link rel="canonical" href="https://uy1623798-maker.github.io/chakhna-kanpur-demo/menu.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="icon" href="logo.jpg" type="image/jpeg">
+<link rel="stylesheet" href="pages.css">
+<script defer src="pages.js"></script>
+<meta property="og:type" content="website">
   <meta property="og:site_name" content="Chakhna Kanpur">
   <meta property="og:locale" content="en_IN">
   <meta property="og:url" content="https://uy1623798-maker.github.io/chakhna-kanpur-demo/menu.html">
@@ -187,27 +192,32 @@
   ]
 }
 </script>
-  <link rel="icon" href="logo.jpg">
-  <style>
-    body{margin:auto;background:#100d0c;color:#fff4eb;font:1rem/1.6 system-ui}
-    img{display:block;width:100%;max-width:900px;margin:auto}
-    section{max-width:48rem;margin:auto;padding:2rem 6vw 4rem}
-    h1{line-height:1.1} ul{columns:18rem;padding-left:1.3rem}
-    a,li::marker{color:#ffab93} nav{display:flex;gap:1.5rem;flex-wrap:wrap}
-  </style>
-<script defer src='steam.js'></script></head><body><main>
-<a href="chakhna-menu.jpg"><img src="chakhna-menu.jpg" alt="Open full-size Chakhna menu board"></a>
-<section>
-<h1>Chakhna Food &amp; Snacks</h1>
-<p>Indira Nagar, Kanpur, Uttar Pradesh</p>
-<h2>Soups</h2><ul><li>Lemon Coriander Soup</li><li>Hot &amp; Sour Veg Soup</li><li>Hot &amp; Sour Chicken Soup</li></ul>
-<h2>Veg starters</h2><ul><li>Chilli Potato</li><li>Salt &amp; Pepper Crispy Corn</li><li>Chilli Crispy Corn</li><li>Chilli Mushroom</li><li>Chilli Paneer</li></ul>
-<h2>Chicken starters (dry)</h2><ul><li>Chicken Popcorn</li><li>Garlic Chicken</li><li>Lemon Pepper Dry</li></ul>
-<h2>Chicken starters (saucy)</h2><ul><li>Dragon Chicken</li><li>Chicken Schezwan</li><li>Chilli Chicken</li><li>Chicken Lollipop</li></ul>
-<h2>Tandoori (veg)</h2><ul><li>Mushroom Tikka</li><li>Paneer Tikka</li></ul>
-<h2>Tandoori (non-veg)</h2><ul><li>Chicken Tikka</li><li>Tandoori Chicken</li></ul>
-<h2>Egg</h2><ul><li>Dragon Egg</li></ul>
-<h2>Chinese rice</h2><ul><li>Veg Fried Rice</li><li>Egg Fried Rice</li><li>Chicken Fried Rice</li><li>Schezwan Veg Fried Rice</li><li>Schezwan Chicken Fried Rice</li></ul>
-<h2>Noodles</h2><ul><li>Veg Hakka Noodles</li><li>Chicken Hakka Noodles</li></ul>
-<nav><a href="./">Explore Chakhna</a><a href="https://maps.app.goo.gl/QcWCdZTQ2b14dNia7?g_st=awb">Get directions</a><a href="https://www.instagram.com/chakhna.kanpur/">Instagram</a></nav>
-</section></main></body></html>
+  <link rel="stylesheet" href="order.css?v=3"><script defer src="order.js?v=4"></script><script defer src="steam.js"></script></head>
+<body class="inner">
+<nav class="explore-nav" aria-label="Explore Chakhna"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="menu.html" aria-current="page">Menu</a><a href="gallery.html">Gallery</a><a href="reviews.html">Reviews</a><a href="party.html">Party &amp; Collabs</a><a href="contact.html">Contact</a></nav>
+<main>
+<section id="order" aria-labelledby="order-title">
+<header><div><small>CHAKHNA &nbsp; / &nbsp; ONLINE ORDERING</small><h1 id="order-title">Our <em>menu.</em></h1><a href="#printed" class="pill dark">Printed menu ↓</a></div>
+<input type="search" placeholder="Search for a dish" aria-label="Search dishes"></header>
+<div class="filters" aria-label="Menu categories"></div>
+<div class="catalog"><div><p class="found" aria-live="polite"></p><div class="choices"></div></div>
+<aside class="basket"><h3>Your order</h3><div class="lines"></div>
+<div class="subtotal" aria-live="polite"></div>
+<p>Prices from Chakhna’s printed menu. Confirm availability, final prices and any delivery charges with Chakhna.</p>
+<button class="review" disabled>Review order →</button>
+</aside></div>
+<a class="full-list" href="#printed">View printed menu ↗</a>
+<dialog aria-labelledby="review-title"><form>
+<button type="button" class="dismiss" aria-label="Close">×</button><h3 id="review-title">Review order</h3>
+<div class="summary"></div>
+<label>Your name<input name="customer" required maxlength="55" autocomplete="name"></label>
+<label>Order type<select name="mode"><option>Pickup</option><option>Delivery request</option></select></label>
+<label hidden>Delivery address<textarea name="address" maxlength="240"></textarea></label>
+<label>Special instructions (optional)<input name="notes" maxlength="150"></label>
+<p class="info"></p><button class="send"></button>
+<textarea hidden readonly aria-label="Order message"></textarea>
+</form></dialog></section>
+<a id="printed" href="chakhna-menu.jpg"><img loading="lazy" src="chakhna-menu.jpg" alt="Open full-size Chakhna printed menu"></a>
+</main>
+<nav class="explore-foot" aria-label="Footer"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="menu.html" aria-current="page">Menu</a><a href="gallery.html">Gallery</a><a href="reviews.html">Reviews</a><a href="party.html">Party &amp; Collabs</a><a href="contact.html">Contact</a></nav>
+</body></html>

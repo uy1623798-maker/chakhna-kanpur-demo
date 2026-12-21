@@ -1,19 +1,111 @@
 (() => {
-const menu = [["Veg Fried Rice",255,"Veg","Rice & Noodles"],["Hakka Noodles",255,"Veg","Rice & Noodles"],["Chilli Garlic Noodles",255,"Veg","Rice & Noodles"],["Veg Paneer Noodles",275,"Veg","Rice & Noodles"],["Chicken Egg Noodles",345,"Non-Veg","Rice & Noodles"],["Chicken Egg Fried Rice",325,"Non-Veg","Rice & Noodles"],["Veg Kathi Roll",225,"Veg","Rolls"],["Chicken Egg Roll",295,"Non-Veg","Rolls"],["Chicken Tikka Roll",275,"Non-Veg","Rolls"],["Mutton Biryani & Raita (3 Pcs)",385,"Non-Veg","Biryani"],["Chilli Paneer with Veg Hakka Noodles",255,"Veg","Combos"],["Plain Naan",45,"Veg","Breads"],["Butter Naan",55,"Veg","Breads"],["Garlic Naan",65,"Veg","Breads"],["Mirchi Paratha",55,"Veg","Breads"],["Peanut Masala",295,"Veg","Starters"],["Veg Signature Meal",295,"Veg","Combos"],["Desi Ghee Yellow Dal Tadka Rice Bowl",255,"Veg","Combos"],["Tandoori Roti",30,"Veg","Breads"],["Butter Roti",35,"Veg","Breads"],["Veg Manchurian with Veg Fried Rice",255,"Veg","Combos"],["Veg Manchurian with Veg Noodles",255,"Veg","Combos"],["Malai Chaap with 2 Rumali Roti",255,"Veg","Combos"],["Butter Chicken with Choice of breads",275,"Non-Veg","Combos"],["Mutton Rogan Josh with Choice of Breads",295,"Non-Veg","Combos"],["Chicken Tikka Masala with Choice of Breads",325,"Non-Veg","Combos"],["Chilli Paneer with Veg Fried Rice",255,"Veg","Combos"],["Chicken Biryani & Raita (3 Pcs)",345,"Non-Veg","Biryani"],["Chicken Tikka Biryani & Raita",345,"Non-Veg","Biryani"],["Mix Veg",275,"Veg","Mains"],["Paneer Butter Masala",299,"Veg","Mains"],["Special Kadhai Paneer",299,"Veg","Mains"],["Paneer Lababdar",299,"Veg","Mains"],["Handi Paneer",299,"Veg","Mains"],["Punjabi Masala Chaap",249,"Veg","Mains"],["Desi Ghee Dal Tadka",275,"Veg","Mains"],["Handi Chicken",375,"Non-Veg","Mains"],["Special Amul Butter Chicken (3 Pcs)",375,"Non-Veg","Mains"],["Ghar Wali Chicken Curry (3 Pcs)",375,"Non-Veg","Mains"],["Chicken Tikka Masala",375,"Non-Veg","Mains"],["Kadhai Chicken",375,"Non-Veg","Mains"],["Mutton Rogan Josh",475,"Non-Veg","Mains"],["Punjabi Paneer Tikka",275,"Veg","Starters"],["Veg Biryani & Raita",275,"Veg","Biryani"],["Steamed Rice",155,"Veg","Rice & Noodles"],["Jeera Rice",165,"Veg","Rice & Noodles"],["Crispy Chicken",325,"Non-Veg","Starters"],["Chilli Chicken Dry",325,"Non-Veg","Starters"],["Chicken Manchurian Dry",325,"Non-Veg","Starters"],["Chilli Garlic Chicken",325,"Non-Veg","Starters"],["Kadhai Chaap",249,"Veg","Mains"]];
+const menu = [
+  ["Lemon Coriander Soup", [39], "Veg", "Soups"],
+  ["Hot & Sour Veg Soup", [49], "Veg", "Soups"],
+  ["Hot & Sour Chicken Soup", [59], "Non-Veg", "Soups"],
+  ["Chilli Potato", [69], "Veg", "Veg starters"],
+  ["Salt & Pepper Crispy Corn", [69], "Veg", "Veg starters"],
+  ["Chilli Crispy Corn", [79], "Veg", "Veg starters"],
+  ["Chilli Mushroom", [89], "Veg", "Veg starters"],
+  ["Chilli Paneer", [99], "Veg", "Veg starters"],
+  ["Chicken Popcorn", [129], "Non-Veg", "Chicken starters (dry)"],
+  ["Garlic Chicken", [149], "Non-Veg", "Chicken starters (dry)"],
+  ["Lemon Pepper Dry", [169], "Non-Veg", "Chicken starters (dry)"],
+  ["Dragon Chicken", [129], "Non-Veg", "Chicken starters (saucy)"],
+  ["Chicken Schezwan", [139], "Non-Veg", "Chicken starters (saucy)"],
+  ["Chilli Chicken", [149], "Non-Veg", "Chicken starters (saucy)"],
+  ["Chicken Lollipop", [119, 199], "Non-Veg", "Chicken starters (saucy)"],
+  ["Mushroom Tikka", [119], "Veg", "Tandoori (veg)"],
+  ["Paneer Tikka", [149], "Veg", "Tandoori (veg)"],
+  ["Chicken Tikka", [169, 299], "Non-Veg", "Tandoori (non-veg)"],
+  ["Tandoori Chicken", [219, 399], "Non-Veg", "Tandoori (non-veg)"],
+  ["Dragon Egg", [69], "Non-Veg", "Egg"],
+  ["Veg Fried Rice", [39, 69], "Veg", "Chinese rice"],
+  ["Egg Fried Rice", [59, 99], "Non-Veg", "Chinese rice"],
+  ["Chicken Fried Rice", [79, 149], "Non-Veg", "Chinese rice"],
+  ["Schezwan Veg Fried Rice", [79, 149], "Veg", "Chinese rice"],
+  ["Schezwan Chicken Fried Rice", [99, 169], "Non-Veg", "Chinese rice"],
+  ["Veg Hakka Noodles", [89], "Veg", "Noodles"],
+  ["Chicken Hakka Noodles", [109], "Non-Veg", "Noodles"]
+];
+// Center and square width of each category photo on the 900 x 1600 printed menu.
+const photos = {
+  "Soups": [
+    230,
+    433,
+    104
+  ],
+  "Veg starters": [
+    640,
+    450,
+    105
+  ],
+  "Chicken starters (dry)": [
+    224,
+    691,
+    105
+  ],
+  "Chicken starters (saucy)": [
+    642,
+    708,
+    96
+  ],
+  "Tandoori (veg)": [
+    214,
+    926,
+    100
+  ],
+  "Tandoori (non-veg)": [
+    640,
+    935,
+    96
+  ],
+  "Egg": [
+    130,
+    1242,
+    166
+  ],
+  "Chinese rice": [
+    427,
+    1270,
+    130
+  ],
+  "Noodles": [
+    733,
+    1250,
+    160
+  ]
+};
 const root=document.querySelector('#order'), get=s=>root.querySelector(s);
 const cart=new Map(), dialog=get('dialog'), form=get('form'), fields=form.elements;
 let category='All';
-const categories=['All','Veg','Non-Veg','Combos','Starters','Biryani','Mains','Rice & Noodles','Rolls','Breads'];
-const step=i=>cart.has(i)?'<div class="qty"><button data-less="'+i+'" aria-label="Remove one '+menu[i][0]+'">−</button>'+cart.get(i)+'<button data-more="'+i+'" aria-label="Add one '+menu[i][0]+'">+</button></div>':'<button class="add" data-more="'+i+'" aria-label="Add '+menu[i][0]+'">Add +</button>';
+const categories=['All','Veg','Non-Veg',...new Set(menu.map(d=>d[3]))];
+// The printed menu lists two rates for some dishes without naming the portions.
+function item(key){
+ const [i,j]=key.split('-');
+ const [dish,prices]=menu[i], price=prices[j];
+ return {name:prices.length>1?dish+' (₹'+price+')':dish,price};
+}
+function step(key){
+ const {name}=item(key);
+ return cart.has(key)
+  ? `<div class="qty"><button data-less="${key}" aria-label="Remove one ${name}">−</button>${cart.get(key)}<button data-more="${key}" aria-label="Add one ${name}">+</button></div>`
+  : `<button class="add" data-more="${key}" aria-label="Add ${name}">Add +</button>`;
+}
 function list(){
  const term=get('input').value.trim().toLowerCase();
  const ids=menu.map((_,i)=>i).filter(i=>(category==='All'||menu[i].slice(2).includes(category))&&menu[i][0].toLowerCase().includes(term));
- get('.found').textContent=ids.length?ids.length+' dishes · '+category+' · AI-generated photos for illustration':'No matches. Try another dish or category.';
+ get('.found').textContent=ids.length?ids.length+' dishes · '+category+' · Category photos from the printed menu':'No matches. Try another dish or category.';
  get('.choices').innerHTML=ids.map(i=>{
- const [name,price,diet,group]=menu[i];
- // Each sheet has three rows of six dishes in the original menu order.
- const photo='<div class="dish-photo" aria-hidden="true"><span style="background-image:url(dishes-'+Math.floor(i/18)+'.webp);background-position:'+((i%6)*20)+'% '+(Math.floor(i%18/6)*50)+'%"></span></div>';
- return '<article>'+photo+'<div><small class="'+diet+'">'+diet+' · '+group+'</small><h4>'+name+'</h4><strong>₹'+price+'</strong></div><div class="amount" data-id="'+i+'">'+step(i)+'</div></article>';
+ const [name,prices,diet,group]=menu[i];
+ const [x,y,w]=photos[group];
+ const position=`${100*(x-w/2)/(900-w)}% ${100*(y-w/2)/(1600-w)}%`;
+ const photo=`<div class="dish-photo" aria-hidden="true"><span style="background-image:url(chakhna-menu.jpg);background-size:${90000/w}% auto;background-position:${position}"></span></div>`;
+ const options=prices.map((price,j)=>{
+  const key=i+'-'+j;
+  return `<div class="rate"><strong>₹${price}</strong><div data-key="${key}">${step(key)}</div></div>`;
+ }).join('');
+ return `<article>${photo}<div><small class="${diet}">${diet} · ${group}</small><h4>${name}</h4></div><div class="amount" data-id="${i}">${options}</div></article>`;
  }).join('');
 }
 get('.filters').innerHTML=categories.map((c,i)=>'<button aria-pressed="'+(!i)+'">'+c+'</button>').join('');
@@ -22,10 +114,10 @@ let total=0;
 function basket(){
  total=0;let count=0;
  get('.lines').innerHTML=[...cart].map(([i,n])=>{
-  const [name,price]=menu[i];total+=n*price;count+=n;
+  const {name,price}=item(i);total+=n*price;count+=n;
   return '<div class="row"><div>'+name+'<br>₹'+price*n+'</div>'+step(i)+'</div>';
  }).join('')||'<p>Add dishes to start your order.</p>';
- get('.subtotal').textContent=count+' items · ₹'+total;
+ get('.subtotal').textContent=count+(count===1?' item':' items')+' · ₹'+total;
  get('.review').disabled=!count;
  get('.review').textContent=count?'Review order · ₹'+total+' →':'Review order →';
 }
@@ -37,14 +129,15 @@ root.addEventListener('click',e=>{
   get('input').value='';list();return;
  }
  if(!b.matches('[data-less],[data-more]'))return;
- const i=Number(b.dataset.more??b.dataset.less);
+ const i=b.dataset.more??b.dataset.less;
  const n=(cart.get(i)||0)+(b.hasAttribute('data-more')?1:-1);
- if(n)cart.set(i,n);else cart.delete(i);
- const cell=get('[data-id="'+i+'"]');if(cell)cell.innerHTML=step(i);
+ if(n>0)cart.set(i,n);else cart.delete(i);
+ try{sessionStorage.setItem(basketKey,JSON.stringify([...cart]))}catch{}
+ const cell=get('[data-key="'+i+'"]');if(cell)cell.innerHTML=step(i);
  basket();
 });
 get('.review').onclick=()=>{
- get('.summary').textContent=[...cart].map(([i,n])=>n+' × '+menu[i][0]+'   ₹'+menu[i][1]*n).join('\n')+'\nEstimated total   ₹'+total;
+ get('.summary').textContent=[...cart].map(([i,n])=>n+' × '+item(i).name+'   ₹'+item(i).price*n).join('\n')+'\nEstimated total   ₹'+total;
  get('.info').textContent='Demo only · Preview your WhatsApp message. No order will be sent.';
  get('.send').textContent='Preview WhatsApp message';
  get('[readonly]').hidden=true;
@@ -67,7 +160,19 @@ form.onsubmit=async e=>{
  output.value=['Hi Chakhna! This is '+fields.customer.value.trim()+'.',fields.mode.value,fields.address.required?fields.address.value:'',get('.summary').textContent,fields.notes.value,'Please confirm availability and final total.'].filter(Boolean).join('\n');
  output.hidden=false;get('.send').textContent='Copy message';output.scrollIntoView({block:'nearest'});
 };
-list();basket();
+const basketKey='chakhna-printed-menu-v1';
+function restoreBasket(){
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(basketKey)||'[]');
+  cart.clear();
+  for(const [key,count] of saved){
+   if(/^\d+-\d+$/.test(key)&&Number.isSafeInteger(count)&&count>0&&item(key).price)cart.set(key,count);
+  }
+ }catch{cart.clear()}
+ list();basket();
+}
+restoreBasket();
+window.addEventListener('pageshow',event=>{if(event.persisted)restoreBasket()});
 const loadMenu=new IntersectionObserver(entries=>{
  if(entries.some(e=>e.isIntersecting)){
   root.classList.add('nearby');loadMenu.disconnect();
