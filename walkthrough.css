@@ -81,8 +81,8 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 .wall:before,.wall:after{content:'';position:absolute;left:0;right:0;top:10%;height:3px;background:#ffb676;box-shadow:0 4px 20px 4px #ff8137}
 .wall:after{top:79%;height:21%;background:linear-gradient(#512e1c,#100b08 35%);border-top:4px solid #be845a;box-shadow:0 -5px 16px #000}
 .left{--angle:90deg}.right{--angle:-90deg}
-.center a{position:relative;z-index:1;display:block;width:min(77vw,41dvh);aspect-ratio:900/1370;overflow:hidden;box-shadow:0 15px 40px black}
-.center img{display:block;width:100%;height:auto;margin:-5% 0 0}
+.center a{position:relative;z-index:1;display:block;width:min(80vw,65dvh);aspect-ratio:1040/1017;overflow:hidden;box-shadow:0 15px 40px black}
+.center img{display:block;width:100%;height:100%}
 .plate-shot{width:min(18vw,33vh);aspect-ratio:1.12;background:url(board.webp) var(--pos)/548.57% auto;border:3px solid #160f0c;box-shadow:0 8px 20px #000b}
 .controls{position:absolute;bottom:3%;width:100%;text-align:center;font-size:12px}
 .controls nav{display:flex;justify-content:center;gap:8px;margin:10px 0}
@@ -109,8 +109,8 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
 .panel{position:absolute;top:calc(50% - var(--kh)/2);width:calc(var(--kw)/2);height:var(--kh);overflow:hidden;box-shadow:0 0 30px black;right:50%;transform:translateX(calc(-100% * var(--open)))}
 .panel.second{left:50%;transform:translateX(calc(100% * var(--open)))}
 /* Keep the two menu halves aligned at the seam as the opening grows. */
-.panel::before{content:"";position:absolute;right:0;top:50%;transform:translateY(-50%);width:max(100%,calc(var(--kh) * 450 / 1370));aspect-ratio:450/1370;background:url(chakhna-menu.jpg) left 19.565% / 200% auto no-repeat}
-.panel.second::before{left:0;right:auto;background-position:right 19.565%}
+.panel::before{content:"";position:absolute;right:0;top:50%;transform:translateY(-50%);width:max(100%,calc(var(--kh) * 520 / 1017));aspect-ratio:520/1017;background:url(wooden-menu.webp) left center / 200% 100% no-repeat}
+.panel.second::before{left:0;right:auto;background-position:right center}
 .kitchen{clip-path:inset(calc((100% - var(--kh))/2 + var(--shift)) calc((100% - var(--kw))/2) calc((100% - var(--kh))/2 - var(--shift)))}
 .panel{top:calc(50% - var(--kh)/2 + var(--shift))}
 
