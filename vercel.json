@@ -2,6 +2,7 @@
   "installCommand":"npm ci --include=dev --prefix backend",
   "buildCommand":"node backend/build.mjs",
   "outputDirectory":"dist",
-  "regions":["bom1"],
+  "regions":["hnd1"],"functions":{"api/index.mjs":{"includeFiles":"backend/supabase-ca.crt"}},
   "rewrites":[{"source":"/api/auth/:action","destination":"/api"}]
 }
+
