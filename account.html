@@ -8,8 +8,8 @@
 <meta name="referrer" content="no-referrer">
 <title>My account | Chakhna Kanpur</title>
 <link rel="icon" href="logo.jpg">
-<link rel="stylesheet" href="account.css?v=2">
-<script defer src="account.js?v=3"></script>
+<link rel="stylesheet" href="account.css?v=3">
+<script defer src="account.js?v=4"></script>
 </head>
 <body>
 <main>
@@ -19,13 +19,14 @@
     <h1>My account</h1>
     <p role="status">Checking your session…</p>
     <form hidden>
+      <div id="quick" hidden><div id="google"></div><small>New here? Google creates your account in one step.</small><span>or use email</span></div>
       <label hidden>Full name<input name="name" autocomplete="name" maxlength="80"></label>
       <label>Email address<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
       <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required></label>
       <button>Sign in</button>
       <button type="button" class="secondary">Create an account</button>
     </form>
-    <div hidden>
+    <div id="profile" hidden>
       <button class="secondary" id="logout">Sign out</button>
       <form id="details" hidden>
         <h2>Personal details</h2>

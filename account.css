@@ -35,3 +35,7 @@ output{display:block;color:#743322;margin-top:8px}
 
 #orders strong{font:750 17px/1.4 system-ui;color:#a12419;letter-spacing:0}#orders p{border-top:1px solid #dbc3aa;padding:12px 0}
 #orders strong{display:block}
+#quick{text-align:center;color:#72442c}
+#google{display:flex;justify-content:center;min-height:40px;margin-bottom:8px}
+#quick span{display:flex;align-items:center;gap:10px;font-size:13px;margin-top:20px}
+#quick span:before,#quick span:after{content:"";height:1px;background:#dacaba;flex:1}

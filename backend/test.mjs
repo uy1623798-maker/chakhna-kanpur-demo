@@ -13,6 +13,7 @@ test('customer lifecycle via Prisma and local PostgreSQL with simulated Supabase
   await pg.exec(await readFile('prisma/migrations/202612300001_customer/migration.sql','utf8'))
   await pg.exec(await readFile('prisma/migrations/202612300002_profile/migration.sql','utf8'))
   await pg.exec(await readFile('prisma/migrations/202612300003_kitchen/migration.sql','utf8'))
+  await pg.exec(await readFile('prisma/migrations/202612300004_google/migration.sql','utf8'))
   const socket=new PGLiteSocketServer({db:pg,host:'127.0.0.1',port:55438})
   await socket.start()
   const db=new PrismaClient({adapter:new PrismaPg({connectionString:'postgresql://postgres@127.0.0.1:55438/postgres',max:1})})
@@ -24,7 +25,18 @@ test('customer lifecycle via Prisma and local PostgreSQL with simulated Supabase
     signInWithPassword:async input=>input.password!==password?{error:{status:400}}:
       {data:{user:{id:'f471f318-527a-4bbc-bcdc-d1af1cd20833',email,user_metadata:{name:'Tester'}},session:{expires_at:Date.now()/1000+3600}}}
   })
-  const app=buildApp(db,auth,origin)
+  let claims
+  const app=buildApp(db,auth,origin,async()=>claims)
+  const googleAgent=request.agent(app)
+  const googleLogin=()=>googleAgent.post('/api/auth/google').set('Origin',origin).send({credential:'mock'})
+  await googleLogin().expect(401)
+  const start=await googleAgent.get('/api/auth/google-start')
+  claims={sub:'demo',email:'demo@example.com',name:'Guest',email_verified:true,nonce:'wrong'}
+  await googleLogin().expect(401)
+  claims.nonce=start.body.nonce
+  await googleLogin().expect(200)
+  await googleAgent.get('/api/auth/profile').expect(200)
+  await googleAgent.post('/api/auth/logout').set('Origin',origin).send({}).expect(204)
   const agent=request.agent(app)
   const post=(path,data)=>agent.post('/api/auth/'+path).set('Origin',origin).send(data)
   await agent.get('/backend/.env').expect(404)

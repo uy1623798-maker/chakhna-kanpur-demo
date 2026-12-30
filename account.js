@@ -1,8 +1,9 @@
 const form=document.querySelector('form')
 const statusLine=document.querySelector('[role=status]')
 const title=document.querySelector('h1')
-const profile=document.querySelector('section div')
-const [submit,toggle,logout]=document.querySelectorAll('button')
+const profile=document.querySelector('#profile')
+const [submit,toggle]=form.querySelectorAll('button')
+const logout=document.querySelector('#logout')
 const fields=form.elements
 let signup=false
 function mode(create){
@@ -20,7 +21,7 @@ async function request(action,body){
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
   }:{cache:'no-store'})
   if(response.status===204) return {}
-  if(response.status===429) throw Error('Too many attempts. Please try again later.')
+  if(response.status===429) throw Error('Too many attempts. Try Google or wait before retrying by email.')
   if(!response.headers.get('content-type')?.includes('application/json')) throw Error('Accounts are currently unavailable. Please try again later.')
   const result=await response.json()
   if(!response.ok) throw Object.assign(Error(result.message || 'Please try again later.'),{status:response.status})
@@ -36,6 +37,7 @@ async function run(action,body){
     form.hidden=!!customer
     profile.hidden=!customer
     mode(false)
+    if(!customer)loadGoogle()
     if(customer){
       title.textContent='Welcome, '+customer.name
       statusLine.textContent=customer.email
@@ -48,6 +50,7 @@ async function run(action,body){
       render(await request('profile'))
     }else if(confirm) statusLine.textContent='Check your inbox for a confirmation link, then sign in.'
   }catch(error){
+    if(action==='me'){form.hidden=false;profile.hidden=true;mode(false);loadGoogle()}
     statusLine.textContent=error.message
   }finally{
     submit.disabled=toggle.disabled=logout.disabled=false
@@ -58,8 +61,28 @@ form.onsubmit=e=>{
   run(signup?'signup':'login',Object.fromEntries(new FormData(form)))
 }
 logout.onclick=()=>run('logout',{})
-if(location.hash && location.hash!=="#orders") history.replaceState(null,'',location.pathname)
+if(location.hash && location.hash!=="#orders") history.replaceState(null,'',location.pathname+location.search)
 window.onpageshow=()=>run('me')
+let sdk
+async function loadGoogle(){
+ const quick=document.querySelector('#quick')
+ quick.hidden=true
+ try{
+  sdk??=new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src='https://accounts.google.com/gsi/client'
+    script.onload=resolve
+    script.onerror=reject
+    document.head.append(script)
+  })
+  const [{nonce,clientId}]=await Promise.all([request('google-start'),sdk])
+  google.accounts.id.initialize({client_id:clientId,nonce,auto_select:false,callback:({credential})=>run('google',{credential})})
+  const mount=document.querySelector('#google')
+  mount.replaceChildren()
+  quick.hidden=false
+  google.accounts.id.renderButton(mount,{type:'standard',size:'large',text:'continue_with',shape:'pill',width:Math.min(380,form.clientWidth)})
+ }catch{quick.hidden=true}
+}
 const details=document.querySelector('#details')
 const addresses=document.querySelector('#addresses')
 const add=document.querySelector('#add')

@@ -1,3 +1,10 @@
+import {OAuth2Client} from 'google-auth-library'
+import {randomUUID} from 'node:crypto'
+const google=new OAuth2Client()
+const audience='1020542622443-nrtmrlskb6h2teoo7diilvqq26snpnj6.apps.googleusercontent.com'
+async function verifyGoogle(idToken){
+  return (await google.verifyIdToken({idToken,audience})).getPayload()
+}
 import {connectOrders} from './orders.mjs'
 import express from 'express'
 import helmet from 'helmet'
@@ -14,7 +21,7 @@ const signup = credentials.extend({name:z.string().trim().min(1).max(80)})
 const digest = value => createHash('sha256').update(value).digest('hex')
 const profile = {email:true,name:true}
 
-export function buildApp(db, auth, origin) {
+export function buildApp(db, auth, origin, verify=verifyGoogle) {
   const app = express()
   const secure = origin.startsWith('https://')
   const key = secure ? '__Host-chakhna' : 'chakhna'
@@ -59,6 +66,33 @@ export function buildApp(db, auth, origin) {
   api.post('/logout',async(req,res)=>{
     if(res.locals.digest) await db.customerSession.deleteMany({where:{digest:res.locals.digest}})
     res.clearCookie(key,cookie).sendStatus(204)
+  })
+  const nonceKey=key+'-nonce'
+  api.get('/google-start',(req,res)=>{
+    const nonce=randomBytes(32).toString('hex')
+    res.cookie(nonceKey,nonce,{...cookie,maxAge:600000}).json({nonce,clientId:audience})
+  })
+  api.post('/google',rateLimit({limit:30,windowMs:60000}),async(req,res)=>{
+    const nonce=req.headers.cookie?.split(/; */).find(c=>c.startsWith(nonceKey+'='))?.slice(nonceKey.length+1)
+    const credential=req.body?.credential
+    const reject=()=>res.status(401).json({message:'Google sign-in expired. Refresh this page and try again.'})
+    if(!nonce||typeof credential!=='string'||!credential)return reject()
+    const claims=await verify(credential).catch(()=>null)
+    if(!claims?.sub||!claims.email_verified||!claims.email||claims.nonce!==nonce)return reject()
+    res.clearCookie(nonceKey,cookie)
+    const token=randomBytes(32).toString('hex')
+    const expiresAt=new Date(Date.now()+3600000)
+    const customer=await db.$transaction(async tx=>{
+      const saved=await tx.customer.upsert({
+        where:{googleSub:claims.sub},
+        create:{id:randomUUID(),googleSub:claims.sub,email:claims.email,name:claims.name?.trim().slice(0,80)||'Customer'},
+        update:{email:claims.email},select:{...profile,id:true}
+      })
+      if(res.locals.digest)await tx.customerSession.deleteMany({where:{digest:res.locals.digest}})
+      await tx.customerSession.create({data:{digest:digest(token),customerId:saved.id,expiresAt}})
+      return {email:saved.email,name:saved.name}
+    })
+    res.cookie(key,token,{...cookie,expires:expiresAt}).json({customer})
   })
   api.post(['/signup','/login'],rateLimit({limit:12,windowMs:60000}),async(req,res)=>{
     const registering=req.path==='/signup'
