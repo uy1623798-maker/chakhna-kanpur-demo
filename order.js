@@ -130,24 +130,48 @@ const dishImages=new IntersectionObserver(entries=>{
   dishImages.unobserve(entry.target);
  }
 },{rootMargin:'500px'});
+let limit=Infinity;
+const sort=get('.sort');
+const budgets=get('.budgets');
+budgets.innerHTML=[99,149,199].map((price,n)=>{
+ const count=menu.filter(([,prices])=>prices.some(p=>p<price)).length;
+ return `<button type="button" data-limit="${price}" aria-pressed="false"><span>Under</span><b>₹${price}</b><em>${count} dishes</em><i aria-hidden="true" style="${photoStyle([3,14,16][n])}"></i></button>`;
+}).join('');
+new IntersectionObserver(([entry],observer)=>{
+ if(entry.isIntersecting){budgets.classList.add('loaded');observer.disconnect()}
+},{rootMargin:'500px'}).observe(budgets);
 function list(){
  dishImages.disconnect();
  const term=get('input').value.trim().toLowerCase();
- const ids=dishIds(category).filter(i=>menu[i][0].toLowerCase().includes(term));
- get('.found').textContent=ids.length?ids.length+' dishes · '+category+' · Menu photos & AI illustrations':'No matches. Try another dish or category.';
+ const startingPrice=i=>Math.min(...menu[i][1]);
+ const ids=dishIds(category).filter(i=>startingPrice(i)<limit&&menu[i][0].toLowerCase().includes(term));
+ if(sort.value!=='menu')ids.sort((a,b)=>(startingPrice(a)-startingPrice(b))*(sort.value==='low'?1:-1));
+ for(const b of budgets.children)b.setAttribute('aria-pressed',Number(b.dataset.limit)===limit);
+ for(const b of get('.filters').children)b.setAttribute('aria-pressed',b.textContent===category);
+ get('.found').textContent=ids.length?ids.length+(ids.length===1?' dish':' dishes')+' · '+category+(limit===Infinity?'':' · Under ₹'+limit):'No dishes match these filters.';
  get('.choices').innerHTML=ids.map(i=>{
  const [name,prices,diet,group]=menu[i];
  const photo=`<div class="dish-photo" aria-hidden="true"><span style="${photoStyle(i)}"></span></div>`;
  const options=prices.map((price,j)=>{
+  if(price>=limit)return '';
   const key=i+'-'+j;
   return `<div class="rate"><strong>₹${price} ${portion(name,j)}</strong><div data-key="${key}">${step(key)}</div></div>`;
  }).join('');
  return `<article>${photo}<div><small class="${diet}">${diet} · ${group}</small><h4>${name}</h4>${name==='Chicken Tikka'?'<small>Boneless · 8 pcs</small>':''}</div><div class="amount" data-id="${i}">${options}</div></article>`;
  }).join('');
+ if(!ids.length)get('.choices').innerHTML='<button class="reset empty-reset">Show all dishes</button>';
  root.querySelectorAll('.dish-photo').forEach(photo=>dishImages.observe(photo));
 }
 get('.filters').innerHTML=categories.map(c=>'<button aria-pressed="'+(c===category)+'">'+c+'</button>').join('');
 get('input').oninput=list;
+sort.onchange=list;
+const bag=get('.basket'),toggle=get('.cart-toggle');
+function expandCart(open){
+ bag.classList.toggle('expanded',open);
+ toggle.setAttribute('aria-expanded',String(open));
+ toggle.textContent=(open?'Hide cart':'View cart')+' · '+get('.subtotal').textContent;
+}
+toggle.onclick=()=>expandCart(!bag.classList.contains('expanded'));
 let total=0;
 function basket(){
  total=0;let count=0;
@@ -156,6 +180,8 @@ function basket(){
   return '<div class="row"><div>'+name+'<br>₹'+price*n+'</div>'+step(i)+'</div>';
  }).join('')||'<p>Add dishes to start your order.</p>';
  get('.subtotal').textContent=count+(count===1?' item':' items')+' · ₹'+total;
+ bag.dataset.empty=String(!count);
+ expandCart(count>0&&bag.classList.contains('expanded'));
  if(best){
   const review=best.querySelector('.best-foot button');
   review.hidden=!count;
@@ -171,10 +197,17 @@ function basket(){
 }
 function handleOrderClick(e){
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.limit){
+  const value=Number(b.dataset.limit);
+  limit=limit===value?Infinity:value;
+  list();return;
+ }
+ if(b.matches('.reset')){
+  limit=Infinity;category='All';sort.value='menu';get('input').value='';list();return;
+ }
  if(b.closest('.filters')){
   category=b.textContent;
-  for(const c of b.parentElement.children)c.setAttribute('aria-pressed',c===b);
-  get('input').value='';list();return;
+  list();return;
  }
  if(!b.matches('[data-less],[data-more]'))return;
  const i=b.dataset.more??b.dataset.less;

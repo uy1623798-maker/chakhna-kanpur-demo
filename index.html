@@ -15,8 +15,8 @@
   <script defer src="daylight.js?v=36"></script>
   <script defer src="script.js?v=room44"></script>
   <link rel="stylesheet" href="home.css?v=23">
-<link rel="stylesheet" href="order.css?v=8">
-<script defer src="order.js?v=11"></script>
+<link rel="stylesheet" href="order.css?v=9">
+<script defer src="order.js?v=12"></script>
 <script defer src='steam.js?v=2'></script><link rel="stylesheet" href="pages.css"><title>Chakhna | Indian &amp; Chinese Restaurant in Kalyanpur, Kanpur</title>
 <meta name="description" content="Explore Chakhna on Indira Nagar Road, Kalyanpur, Kanpur. Check prices for paneer tikka, chicken starters and Hakka noodles, or get directions.">
 <link rel="canonical" href="https://uy1623798-maker.github.io/chakhna-kanpur-demo/">
@@ -199,13 +199,15 @@
  </div>
 </section>
 <section id="order" aria-labelledby="order-title">
-<header><div><small>CHAKHNA &nbsp; / &nbsp; ONLINE ORDERING</small><h2 id="order-title">Build your <em>feast.</em></h2></div>
+<header><div><small>CHAKHNA &nbsp; / &nbsp; DEMO ORDERING</small><h2 id="order-title">Build your <em>feast.</em></h2></div>
 <input type="search" placeholder="Search for a dish" aria-label="Search dishes"></header>
+<div class="budget-head"><h3>Shop by budget</h3><button class="reset" type="button">Clear filters</button></div>
+<div class="budgets" role="group" aria-label="Price per item"></div>
 <div class="filters" aria-label="Menu categories"></div>
-<div class="catalog"><div><p class="found" aria-live="polite"></p><div class="choices"></div></div>
-<aside class="basket"><h3>Your order</h3><div class="lines"></div>
+<div class="catalog"><div><div class="results"><p class="found" aria-live="polite"></p><select class="sort" aria-label="Sort dishes"><option value="menu">Menu order</option><option value="low">Price: low first</option><option value="high">Price: high first</option></select></div><div class="choices"></div></div>
+<aside class="basket" data-empty="true"><button type="button" class="cart-toggle" aria-controls="cart-items" aria-expanded="false">View cart</button><h3>Your cart</h3><div class="lines" id="cart-items"></div>
 <div class="subtotal" aria-live="polite"></div>
-<p>Prices from Chakhna’s digital menu. Confirm availability, final prices and any delivery charges with Chakhna.</p>
+<p>Demo cart · Preview your order before sharing. No order is sent automatically.</p>
 <button class="review" disabled>Review order →</button>
 </aside></div>
 <a class="full-list" href="menu.html#printed" target="_blank" rel="noopener">View digital menu ↗</a>
