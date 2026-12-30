@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Chakhna · Online kitchen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#181511;color:#fff7ea;font:15px/1.45 system-ui;padding:20px}header,form,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:22px;margin:0 auto 0 0}small{font-size:12px;color:#f5bb64;letter-spacing:1px}button,input{font:inherit;border:0;border-radius:10px;padding:10px 14px;max-width:100%}button{background:#ffcc74;color:#231606;cursor:pointer;font-weight:700}.plain{background:#443a31;color:white}button:disabled{opacity:.6}#tickets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:12px}article{border-radius:16px;background:#fff7ea;color:#241810;padding:18px;overflow-wrap:anywhere}article small{color:#a12919;font-weight:800}strong{display:block;font-size:19px}article p{white-space:pre-wrap}article button{background:#a32616;color:white}#msg{color:#ffd08b}[hidden]{display:none}
+</style><script defer src="kitchen.js"></script></head>
+<body><header><h1>Online kitchen</h1><button id="openDesk" hidden>Accept online orders</button><button class="plain" id="lock" hidden>Lock</button></header>
+<p id="msg" role="status">Staff access required</p>
+<form><input type="password" aria-label="Kitchen access key" placeholder="Kitchen access key" required autocomplete="current-password"><button>Unlock queue</button></form>
+<div id="tickets"></div>
+</body></html>

@@ -39,6 +39,10 @@ async function run(action,body){
     if(customer){
       title.textContent='Welcome, '+customer.name
       statusLine.textContent=customer.email
+      if(new URLSearchParams(location.search).get('checkout')==='1'){
+        location.replace('menu.html?checkout=1')
+        return
+      }
       render(await request('profile'))
     }else if(confirm) statusLine.textContent='Check your inbox for a confirmation link, then sign in.'
   }catch(error){
@@ -52,7 +56,7 @@ form.onsubmit=e=>{
   run(signup?'signup':'login',Object.fromEntries(new FormData(form)))
 }
 logout.onclick=()=>run('logout',{})
-if(location.hash) history.replaceState(null,'',location.pathname)
+if(location.hash && location.hash!=="#orders") history.replaceState(null,'',location.pathname)
 window.onpageshow=()=>run('me')
 const details=document.querySelector('#details')
 const addresses=document.querySelector('#addresses')
@@ -89,15 +93,36 @@ function render(data){
   data.addresses.forEach(addressRow)
   updateAddresses()
   feedback.textContent=''
-  orders.textContent=data.orders.length?'':'No orders yet. Your orders will appear here.'
-  for(const order of data.orders){
+  showOrders(data.orders)
+  if(location.hash==='#orders')orders.scrollIntoView({block:'center'})
+}
+function showOrders(rows){
+  const live=rows.some(o=>!['Completed','Cancelled','Declined'].includes(o.status))
+  orders.textContent=rows.length?(live?'Live updates · every 6 seconds':'Recent orders'):'No orders yet. Your orders will appear here.'
+  for(const order of rows){
     const item=document.createElement('p')
-    const date=new Date(order.createdAt).toLocaleDateString('en-IN',{dateStyle:'medium',timeZone:'Asia/Kolkata'})
-    item.textContent=date+' · '+order.status+' · ₹'+(order.totalPaise/100).toFixed(2)+'\n'+order.summary
+    const heading=document.createElement('strong')
+    heading.textContent='#'+order.id.slice(0,8).toUpperCase()+' · '+order.status
+    const date=new Date(order.createdAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'})
+    item.append(heading,'\n'+date+' · '+(order.mode||'')+' · ₹'+(order.totalPaise/100).toFixed(2)+'\n'+order.summary)
     orders.append(item)
   }
+  clearTimeout(timer)
+  if(live)timer=setTimeout(refresh,6000)
 }
-details.oninput=()=>feedback.textContent='Unsaved changes'
+let timer
+async function refresh(){
+ if(details.hidden||document.hidden)return
+ try{
+   const rows=await request('history')
+   if(!details.hidden)showOrders(rows)
+ }catch(error){
+   if(error.status===401)return run('me')
+   orders.firstChild.textContent='Connection lost · retrying…'
+   timer=setTimeout(refresh,6000)
+ }
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
 details.onsubmit=async e=>{
   e.preventDefault()
   const data=new FormData(details)

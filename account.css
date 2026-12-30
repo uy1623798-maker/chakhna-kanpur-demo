@@ -32,3 +32,6 @@ textarea{width:100%;border:1px solid #cebeac;border-radius:14px;padding:14px;res
 #orders p{margin:8px 0}
 output{display:block;color:#743322;margin-top:8px}
 @media(max-width:720px){main:has(#details:not([hidden])) aside{position:static}}
+
+#orders strong{font:750 17px/1.4 system-ui;color:#a12419;letter-spacing:0}#orders p{border-top:1px solid #dbc3aa;padding:12px 0}
+#orders strong{display:block}

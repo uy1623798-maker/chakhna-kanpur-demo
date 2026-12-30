@@ -16,7 +16,7 @@
   <script defer src="script.js?v=room44"></script>
   <link rel="stylesheet" href="home.css?v=23">
 <link rel="stylesheet" href="order.css?v=9">
-<script defer src="order.js?v=12"></script>
+<script defer src="order.js?v=13"></script>
 <script defer src='steam.js?v=2'></script><link rel="stylesheet" href="pages.css"><title>Chakhna | Indian &amp; Chinese Restaurant in Kalyanpur, Kanpur</title>
 <meta name="description" content="Explore Chakhna on Indira Nagar Road, Kalyanpur, Kanpur. Check prices for paneer tikka, chicken starters and Hakka noodles, or get directions.">
 <link rel="canonical" href="https://uy1623798-maker.github.io/chakhna-kanpur-demo/">
@@ -207,7 +207,7 @@
 <div class="catalog"><div><div class="results"><p class="found" aria-live="polite"></p><select class="sort" aria-label="Sort dishes"><option value="menu">Menu order</option><option value="low">Price: low first</option><option value="high">Price: high first</option></select></div><div class="choices"></div></div>
 <aside class="basket" data-empty="true"><button type="button" class="cart-toggle" aria-controls="cart-items" aria-expanded="false">View cart</button><h3>Your cart</h3><div class="lines" id="cart-items"></div>
 <div class="subtotal" aria-live="polite"></div>
-<p>Demo cart · Preview your order before sharing. No order is sent automatically.</p>
+<p>Sign in to order · Pay at pickup or on delivery.</p>
 <button class="review" disabled>Review order →</button>
 </aside></div>
 <a class="full-list" href="menu.html#printed" target="_blank" rel="noopener">View digital menu ↗</a>
@@ -215,8 +215,10 @@
 <button type="button" class="dismiss" aria-label="Close">×</button><h3 id="review-title">Review order</h3>
 <div class="summary"></div>
 <label>Your name<input name="customer" required maxlength="55" autocomplete="name"></label>
+<label>Mobile (+91)<input name="mobile" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" required maxlength="10" autocomplete="tel-national"></label>
 <label>Order type<select name="mode"><option>Pickup</option><option>Delivery request</option></select></label>
-<label hidden>Delivery address<textarea name="address" maxlength="240"></textarea></label>
+<label hidden>Saved addresses<select name="saved"></select></label>
+<label hidden>Delivery address<textarea name="address" maxlength="250"></textarea></label>
 <label>Special instructions (optional)<input name="notes" maxlength="150"></label>
 <p class="info"></p><button class="send"></button>
 <textarea hidden readonly aria-label="Order message"></textarea>

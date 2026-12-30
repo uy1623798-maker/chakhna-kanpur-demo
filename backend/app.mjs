@@ -1,3 +1,4 @@
+import {connectOrders} from './orders.mjs'
 import express from 'express'
 import helmet from 'helmet'
 import {rateLimit} from 'express-rate-limit'
@@ -28,6 +29,7 @@ export function buildApp(db, auth, origin) {
     if(token) res.locals.digest=digest(token)
     next()
   }, express.json({limit:'4kb'}))
+  connectOrders(api,db)
   api.get('/me',async(req,res)=>{
     const session = res.locals.digest && await db.customerSession.findUnique({
       where:{digest:res.locals.digest},include:{customer:{select:profile}}
@@ -47,7 +49,7 @@ export function buildApp(db, auth, origin) {
     if(!session || session.expiresAt<=new Date())return res.status(401).json({message:'Please sign in again.'})
     const where={id:session.customerId}
     const select={name:true,mobile:true,addresses:true,orders:{
-      orderBy:{createdAt:'desc'},take:50,select:{id:true,createdAt:true,summary:true,status:true,totalPaise:true}
+      orderBy:{createdAt:'desc'},take:50,select:{id:true,createdAt:true,mode:true,summary:true,status:true,totalPaise:true}
     }}
     if(req.method==='GET')return res.json(await db.customer.findUniqueOrThrow({where,select}))
     const data=details.safeParse(req.body)
@@ -92,3 +94,4 @@ export function buildApp(db, auth, origin) {
   app.use((req,res,next)=>req.path==='/' || /^\/[\w.-]+\.(?:html|css|js|webp|jpg|png|mp4|svg|ico|woff2|xml|txt)$/.test(req.path)?files(req,res,next):next())
   return app
 }
+
