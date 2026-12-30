@@ -28,6 +28,11 @@ function playTable(){
   }else if(!clip.paused)clip.pause();
  }
 }
+const flipMenu=q('.flip-menu');
+flipMenu.onclick=()=>{
+ turn(0);
+ flipMenu.textContent=tour.classList.toggle('page-two')?'← Page 1':'Page 2 →';
+};
 board.onclick=e=>{e.preventDefault();travel(1)};
 const couple=q('.couple');
 const smileImage=new Image();
