@@ -49,6 +49,8 @@ export function buildApp(db, auth, origin) {
       : await client.signInWithPassword({email,password})
     if(error){
       if(error.status===429) return res.sendStatus(429)
+      if(registering && (error.code==='email_address_not_authorized' || error.status>=500))
+        return res.status(503).json({message:'Confirmation emails are temporarily unavailable. Please try again later.'})
       if(!error.status || error.status>=500) return res.sendStatus(503)
       return res.status(400).json({message:registering?'Could not register. Try a stronger password or sign in.':'Check your email and password and confirm your email first.'})
     }
