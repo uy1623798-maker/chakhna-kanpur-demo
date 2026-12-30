@@ -1,0 +1,72 @@
+import express from 'express'
+import helmet from 'helmet'
+import {rateLimit} from 'express-rate-limit'
+import {z} from 'zod'
+import {randomBytes, createHash} from 'node:crypto'
+import {fileURLToPath} from 'node:url'
+
+const credentials = z.object({
+  email: z.string().trim().email().max(254),
+  password: z.string().min(8).max(128)
+})
+const signup = credentials.extend({name:z.string().trim().min(1).max(80)})
+const digest = value => createHash('sha256').update(value).digest('hex')
+const profile = {email:true,name:true}
+
+export function buildApp(db, auth, origin) {
+  const app = express()
+  const secure = origin.startsWith('https://')
+  const key = secure ? '__Host-chakhna' : 'chakhna'
+  const cookie = {httpOnly:true,secure,sameSite:'lax',path:'/'}
+  const api = express.Router()
+  app.disable('x-powered-by')
+  app.use('/api/auth',api)
+  api.use(helmet(), (req,res,next)=>{
+    res.set('Cache-Control','no-store')
+    if(req.method==='POST' && (req.get('origin')!==origin || !req.is('application/json'))) return res.sendStatus(403)
+    const token = req.headers.cookie?.split(/; */).find(c=>c.startsWith(key+'='))?.slice(key.length+1)
+    if(token) res.locals.digest=digest(token)
+    next()
+  }, express.json({limit:'4kb'}))
+  api.get('/me',async(req,res)=>{
+    const session = res.locals.digest && await db.customerSession.findUnique({
+      where:{digest:res.locals.digest},include:{customer:{select:profile}}
+    })
+    res.json({customer:session?.expiresAt>new Date()?session.customer:null})
+  })
+  api.post('/logout',async(req,res)=>{
+    if(res.locals.digest) await db.customerSession.deleteMany({where:{digest:res.locals.digest}})
+    res.clearCookie(key,cookie).sendStatus(204)
+  })
+  api.post(['/signup','/login'],rateLimit({limit:12,windowMs:60000}),async(req,res)=>{
+    const registering=req.path==='/signup'
+    const input=(registering?signup:credentials).safeParse(req.body)
+    if(!input.success) return res.status(400).json({message:'Check your details and use an 8–128 character password.'})
+    const {name,email,password}=input.data
+    const client=auth()
+    const {data,error}=registering
+      ? await client.signUp({email,password,options:{data:{name},emailRedirectTo:origin+'/account.html'}})
+      : await client.signInWithPassword({email,password})
+    if(error){
+      if(error.status===429) return res.sendStatus(429)
+      if(!error.status || error.status>=500) return res.sendStatus(503)
+      return res.status(400).json({message:registering?'Could not register. Try a stronger password or sign in.':'Check your email and password and confirm your email first.'})
+    }
+    if(!data.session) return res.json({confirm:true})
+    const user=data.user
+    const fields={email:user.email,name:z.string().trim().min(1).max(80).catch('Customer').parse(user.user_metadata?.name)}
+    const token=randomBytes(32).toString('hex')
+    const expiresAt=new Date(Math.min(Date.now()+3600000,data.session.expires_at*1000))
+    const customer=await db.$transaction(async tx=>{
+      await tx.customerSession.deleteMany({where:{OR:[{expiresAt:{lte:new Date()}},...(res.locals.digest?[{digest:res.locals.digest}]:[])]}})
+      const saved=await tx.customer.upsert({where:{id:user.id},create:{id:user.id,...fields},update:fields,select:profile})
+      await tx.customerSession.create({data:{digest:digest(token),customerId:user.id,expiresAt}})
+      return saved
+    })
+    res.cookie(key,token,{...cookie,expires:expiresAt}).json({customer})
+  })
+  api.use((err,req,res,next)=>res.sendStatus(err.type==='entity.parse.failed'?400:503))
+  const files=express.static(fileURLToPath(new URL('../',import.meta.url)))
+  app.use((req,res,next)=>req.path==='/' || /^\/[\w.-]+\.(?:html|css|js|webp|jpg|png|mp4|svg|ico|woff2|xml|txt)$/.test(req.path)?files(req,res,next):next())
+  return app
+}

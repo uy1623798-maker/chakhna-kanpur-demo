@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>My account | Chakhna Kanpur</title>
+<link rel="icon" href="logo.jpg">
+<link rel="stylesheet" href="account.css">
+<script defer src="account.js"></script>
+</head>
+<body>
+<main>
+  <aside><a href="./">← Back to Chakhna</a><strong>Good food.<br>Good mood.</strong></aside>
+  <section>
+    <header><img src="logo.jpg" alt="" width="46" height="46"> CHAKHNA / KANPUR</header>
+    <h1>My account</h1>
+    <p role="status">Checking your session…</p>
+    <form hidden>
+      <label hidden>Full name<input name="name" autocomplete="name" maxlength="80"></label>
+      <label>Email address<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required></label>
+      <button>Sign in</button>
+      <button type="button" class="secondary">Create an account</button>
+    </form>
+    <div hidden><a href="menu.html">Explore the menu →</a><button class="secondary">Sign out</button></div>
+  </section>
+</main>
+</body>
+</html>

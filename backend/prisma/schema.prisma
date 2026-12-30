@@ -1,0 +1,21 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+}
+model Customer {
+  id String @id @db.Uuid
+  email String
+  name String
+  createdAt DateTime @default(now())
+  sessions CustomerSession[]
+}
+model CustomerSession {
+  digest String @id
+  customerId String @db.Uuid
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  @@index([expiresAt])
+  @@index([customerId])
+}

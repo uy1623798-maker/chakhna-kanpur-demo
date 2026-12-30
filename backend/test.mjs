@@ -1,0 +1,57 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {PGlite} from '@electric-sql/pglite'
+import {PGLiteSocketServer} from '@electric-sql/pglite-socket'
+import {PrismaClient} from '@prisma/client'
+import {PrismaPg} from '@prisma/adapter-pg'
+import request from 'supertest'
+import {buildApp} from './app.mjs'
+
+test('customer lifecycle via Prisma and local PostgreSQL with simulated Supabase Auth',async t=>{
+  const pg=new PGlite()
+  await pg.exec(await readFile('prisma/migrations/202612300001_customer/migration.sql','utf8'))
+  const socket=new PGLiteSocketServer({db:pg,host:'127.0.0.1',port:55438})
+  await socket.start()
+  const db=new PrismaClient({adapter:new PrismaPg({connectionString:'postgresql://postgres@127.0.0.1:55438/postgres',max:1})})
+  t.after(async()=>{await db.$disconnect();await socket.stop();await pg.close()})
+  const origin='http://localhost:3000'
+  const email='test@example.com', password='test-only-123'
+  const auth=()=>({
+    signUp:async()=>({data:{session:null}}),
+    signInWithPassword:async input=>input.password!==password?{error:{status:400}}:
+      {data:{user:{id:'f471f318-527a-4bbc-bcdc-d1af1cd20833',email,user_metadata:{name:'Tester'}},session:{expires_at:Date.now()/1000+3600}}}
+  })
+  const app=buildApp(db,auth,origin)
+  const agent=request.agent(app)
+  const post=(path,data)=>agent.post('/api/auth/'+path).set('Origin',origin).send(data)
+  await agent.get('/backend/.env').expect(404)
+  await agent.post('/api/auth/login').send({email,password}).expect(403)
+  await post('signup',{email,password,name:'Tester'}).expect(200,{confirm:true})
+  await post('login',{email,password:'incorrect'}).expect(400)
+  const profile={customer:{name:'Tester',email}}
+  const res=await post('login',{email,password}).expect(200,profile)
+  assert.match(res.headers['set-cookie'][0],/HttpOnly/)
+  await agent.get('/api/auth/me').expect(200,profile)
+  await post('logout',{}).expect(204)
+  await agent.get('/api/auth/me').expect(200,{customer:null})
+  assert.equal(await db.customerSession.count(),0)
+  if(process.env.UI_TEST){
+    const {chromium}=await import(process.env.UI_TEST)
+    const server=app.listen(3000,'localhost')
+    t.after(()=>server.close())
+    const browser=await chromium.launch({channel:'chrome'})
+    t.after(()=>browser.close())
+    const page=await browser.newPage({viewport:{width:375,height:812}})
+    page.setDefaultTimeout(4000)
+    await page.goto(origin+'/menu.html',{waitUntil:'domcontentloaded'})
+    await page.click('a[href="account.html"]')
+    await page.fill('[name=email]',email)
+    await page.fill('[name=password]',password)
+    await page.click('form button:first-of-type')
+    await page.waitForSelector('text=Welcome, Tester')
+    assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+    await page.click('text=Sign out')
+    await page.waitForSelector('form')
+  }
+})

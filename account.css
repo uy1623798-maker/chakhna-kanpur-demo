@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+body{margin:0;background:#17100d;color:#241610;min-height:100svh;display:grid;place-items:center;font:16px/1.45 system-ui;padding:4vw}
+main{width:min(940px,100%);background:#fff7e8;border-radius:28px;overflow:hidden;display:grid;grid-template-columns:44% 56%}
+aside{background:linear-gradient(#17080099,transparent 45%,#170800ed),url(about-chicken.jpg) center/cover;color:white;padding:32px;display:flex;flex-direction:column;justify-content:space-between}
+strong,h1{font:bold clamp(36px,4vw,58px)/1 Georgia;letter-spacing:-.04em}
+section{padding:clamp(24px,5vw,60px);min-height:520px}
+header{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:800;letter-spacing:.15em}
+img{border-radius:50%}
+h1{margin:30px 0 14px}
+p{color:#794021;overflow-wrap:anywhere}
+label{display:block;font-size:14px;font-weight:650;margin:18px 0}
+[hidden]{display:none}
+input,button,div a{display:block;width:100%;padding:14px;border-radius:14px;border:1px solid #cebeac;font:inherit;font-size:16px}
+input{margin-top:6px;font-weight:400}
+button,div a{cursor:pointer;background:#bc291b;color:white;border:none;text-align:center;font-weight:750;text-decoration:none}
+.secondary{background:none;color:#a12419;margin-top:6px}
+button:hover,div a:hover{filter:brightness(.85);text-decoration:underline}
+button:disabled{opacity:.6}
+aside a{color:white;font-weight:bold}
+@media(max-width:720px){main{display:block}aside{padding:20px;background-position:center 45%}strong{display:none}section{min-height:0}}
