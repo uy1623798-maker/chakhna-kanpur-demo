@@ -114,12 +114,19 @@ export function buildApp(db, auth, origin, verify=verifyGoogle) {
       const token=randomBytes(32).toString('hex')
       const expiresAt=new Date(Date.now()+3600000)
       try{
-        const customer=await db.$transaction(async tx=>{
-          const saved=found||await tx.customer.create({data:{id:randomUUID(),name:username,username,passwordHash:salt+':'+derived.toString('hex')},select:{id:true,...profile}})
-          await tx.customerSession.deleteMany({where:{OR:[{expiresAt:{lte:new Date()}},...(res.locals.digest?[{digest:res.locals.digest}]:[])]}})
-          await tx.customerSession.create({data:{digest:digest(token),customerId:saved.id,expiresAt}})
-          return {name:saved.name,username,email:null}
-        })
+        const session={digest:digest(token),expiresAt}
+        const save=async tx=>{
+          if(registering)return tx.customer.create({
+            data:{id:randomUUID(),name:username,username,passwordHash:salt+':'+derived.toString('hex'),sessions:{create:session}},
+            select:profile
+          })
+          await tx.customerSession.create({data:{...session,customerId:found.id}})
+          return {name:found.name,username,email:null}
+        }
+        const customer=res.locals.digest?await db.$transaction(async tx=>{
+          await tx.customerSession.deleteMany({where:{OR:[{expiresAt:{lte:new Date()}},{digest:res.locals.digest}]}})
+          return save(tx)
+        }):await save(db)
         return res.cookie(key,token,{...cookie,expires:expiresAt}).json({customer})
       }catch(error){
         if(error.code==='P2002')return res.status(409).json({message:'Username taken. Pick another or sign in.'})
@@ -130,7 +137,9 @@ export function buildApp(db, auth, origin, verify=verifyGoogle) {
     if(!input.success)return res.status(400).json({message:'Enter your username or a valid email and password.'})
     const {data,error}=await auth().signInWithPassword(input.data)
     if(error?.status===429)return res.sendStatus(429)
-    if(error||!data?.session)return res.status(401).json({message:'Could not sign in. Use your verified email and password, or continue with Google.'})
+    if(error?.code==='email_not_confirmed')return res.status(401).json({message:'This email is unverified. Use Google or create a username account.'})
+    if(error&&(!error.status||error.status>=500))return res.status(503).json({message:'Email login is temporarily unavailable. Try again shortly.'})
+    if(error||!data?.session)return res.status(401).json({message:'Email or password did not match. If you registered with Google, choose Continue with Google.'})
     const user=data.user
     const fields={email:user.email,name:z.string().trim().min(1).max(80).catch('Customer').parse(user.user_metadata?.name)}
     const token=randomBytes(32).toString('hex')

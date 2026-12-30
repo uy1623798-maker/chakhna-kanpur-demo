@@ -5,8 +5,37 @@ const profile=document.querySelector('#profile')
 const [submit,toggle]=form.querySelectorAll('button')
 const logout=document.querySelector('#logout')
 const fields=form.elements
-let signup=false
+let signup=false,busy=false,revision=0
+const hint=document.querySelector('#googleNotice')
+const errorBox=document.querySelector('#authError')
+function explain(message=''){
+  errorBox.textContent=message
+  errorBox.hidden=!message
+}
+function validate(field){
+  const value=field.value.trim()
+  let issue=''
+  if(field===fields.identifier){
+    if(!value)issue=signup?'Choose a username.':'Enter your username or verified email.'
+    else if(value.includes('@')){
+      if(signup)issue='Use a username without @. For email signup, choose Google.'
+      else if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value))issue='Enter a complete email, like name@example.com.'
+    }else if(!/^[a-z0-9_]{3,30}$/i.test(value))issue='Use 3–30 letters, numbers or underscores. No spaces.'
+  }else if(!field.value)issue='Enter your password.'
+  else if(field.value.length<8)issue='Use at least 8 characters. You entered '+field.value.length+'.'
+  field.setAttribute('aria-invalid',String(!!issue))
+  document.querySelector(field===fields.identifier?'#identityError':'#passwordError').textContent=issue
+  return !issue
+}
+form.oninput=e=>{
+  explain()
+  if(e.target.getAttribute('aria-invalid')==='true')validate(e.target)
+}
 function mode(create){
+  explain()
+  for(const field of [fields.identifier,fields.password])field.removeAttribute('aria-invalid')
+  document.querySelector('#identityError').textContent=''
+  document.querySelector('#passwordError').textContent=''
   signup=create
   title.textContent=submit.textContent=create?'Create account':'Sign in'
   document.querySelector('#identifierLabel').textContent=create?'Choose a username':'Username or verified email'
@@ -17,29 +46,53 @@ function mode(create){
   toggle.textContent=create?'Already registered? Sign in':'Create an account'
   statusLine.textContent=''
 }
-toggle.onclick=()=>mode(!signup)
+toggle.onclick=()=>{mode(!signup);fields.identifier.focus()}
 async function request(action,body){
-  const response=await fetch('/api/auth/'+action,body?{
-    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
-  }:{cache:'no-store'})
-  if(response.status===204) return {}
-  if(response.status===429) throw Error('Too many attempts. Try Google or wait before trying again.')
-  if(!response.headers.get('content-type')?.includes('application/json')) throw Error('Accounts are currently unavailable. Please try again later.')
-  const result=await response.json()
-  if(!response.ok) throw Object.assign(Error(result.message || 'Please try again later.'),{status:response.status})
+  const signal=AbortSignal.timeout(15000)
+  let response
+  try{
+    response=await fetch('/api/auth/'+action,body?{
+      signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+    }:{signal,cache:'no-store'})
+  }catch{
+    if(signal.aborted)throw Error(action==='signup'?'Signup took too long. Try signing in with the same username before creating another account.':'The request timed out. Check your connection and retry.')
+    throw Error('Cannot reach Chakhna. Check your internet connection and retry.')
+  }
+  if(response.status===204)return {}
+  const result=await response.json().catch(()=>null)
+  if(!response.ok||!result){
+    const seconds=Number(response.headers.get('retry-after'))
+    let message=result?.message||'The account service is unavailable. Please try again shortly.'
+    if(response.status===429)message=seconds>0?'Too many attempts. Try again in '+seconds+' seconds.':'Too many attempts. Wait a minute and retry.'
+    if(response.status===403)message='This sign-in request was blocked. Reload the Chakhna page and try again.'
+    if(response.status===401&&action==='profile')message='Your session expired or cookies are blocked. Allow cookies and sign in again.'
+    throw Object.assign(Error(message),{status:response.status})
+  }
   return result
 }
 async function run(action,body){
-  submit.disabled=toggle.disabled=logout.disabled=true
-  statusLine.textContent='Please wait…'
+  const checking=action==='me'
+  if(busy)return
+  const current=++revision
+  if(!checking){
+    statusLine.textContent=''
+    busy=true
+    explain()
+    submit.disabled=toggle.disabled=logout.disabled=true
+    document.querySelector('#quick').inert=true
+    submit.textContent=action==='signup'?'Creating account…':'Signing in…'
+    if(action==='logout')logout.textContent='Signing out…'
+  }
   try{
     const {customer}=await request(action,body)
+    if(current!==revision)return
+    if(checking&&!customer&&!form.hidden)return
     form.reset()
     details.hidden=true
     form.hidden=!!customer
     profile.hidden=!customer
     mode(false)
-    if(!customer)loadGoogle()
+    if(!customer&&action==='logout')loadGoogle()
     if(customer){
       title.textContent='Welcome, '+customer.name
       statusLine.textContent=customer.email||"@"+customer.username
@@ -52,25 +105,40 @@ async function run(action,body){
       render(await request('profile'))
     }
   }catch(error){
-    if(action==='me'){form.hidden=false;profile.hidden=true;mode(false);loadGoogle()}
-    statusLine.textContent=error.message
+    if(current!==revision)return
+    if(checking&&!form.hidden){statusLine.textContent='Session check failed. '+error.message;return}
+    if(!form.hidden){
+      explain(error.message)
+      if(error.status===409)fields.identifier.focus()
+      if(action==='google')loadGoogle()
+    }else statusLine.textContent=error.message
   }finally{
-    submit.disabled=toggle.disabled=logout.disabled=false
+    if(current===revision){
+      busy=false
+      submit.disabled=toggle.disabled=logout.disabled=false
+      document.querySelector('#quick').inert=false
+      submit.textContent=signup?'Create account':'Sign in'
+      logout.textContent='Sign out'
+    }
   }
 }
 form.onsubmit=e=>{
   e.preventDefault()
+  if(busy)return
+  const invalid=[fields.identifier,fields.password].filter(field=>!validate(field))
+  if(invalid.length){invalid[0].focus();return}
   const identifier=fields.identifier.value.trim()
   const field=!signup&&identifier.includes('@')?'email':'username'
   run(signup?'signup':'login',{[field]:identifier,password:fields.password.value})
 }
 logout.onclick=()=>run('logout',{})
 if(location.hash && location.hash!=="#orders") history.replaceState(null,'',location.pathname+location.search)
-window.onpageshow=()=>run('me')
+window.onpageshow=e=>{if(e.persisted)location.reload()}
 let sdk
 async function loadGoogle(){
  const quick=document.querySelector('#quick')
  quick.hidden=true
+ hint.textContent='Loading Google sign-in…'
  try{
   sdk??=new Promise((resolve,reject)=>{
     const script=document.createElement('script')
@@ -79,13 +147,14 @@ async function loadGoogle(){
     script.onerror=reject
     document.head.append(script)
   })
-  const [{nonce,clientId}]=await Promise.all([request('google-start'),sdk])
+  const [{nonce,clientId}]=await Promise.race([Promise.all([request('google-start'),sdk]),new Promise((_,reject)=>setTimeout(reject,10000))])
   google.accounts.id.initialize({client_id:clientId,nonce,auto_select:false,callback:({credential})=>run('google',{credential})})
   const mount=document.querySelector('#google')
   mount.replaceChildren()
+  hint.textContent=''
   quick.hidden=false
   google.accounts.id.renderButton(mount,{type:'standard',size:'large',text:'continue_with',shape:'pill',width:Math.min(380,form.clientWidth)})
- }catch{quick.hidden=true}
+ }catch{quick.hidden=true;hint.textContent='Google could not load. Use your username or refresh to try Google again.'}
 }
 const details=document.querySelector('#details')
 const addresses=document.querySelector('#addresses')
@@ -172,3 +241,6 @@ details.onsubmit=async e=>{
   }finally{save.disabled=logout.disabled=false}
 }
 
+
+loadGoogle()
+run('me')

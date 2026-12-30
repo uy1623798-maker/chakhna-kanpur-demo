@@ -6,23 +6,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin">
+<link rel="preconnect" href="https://accounts.google.com">
 <title>My account | Chakhna Kanpur</title>
 <link rel="icon" href="logo.jpg">
-<link rel="stylesheet" href="account.css?v=3">
-<script defer src="account.js?v=5"></script>
+<link rel="stylesheet" href="account.css?v=4">
+<script defer src="account.js?v=6"></script>
 </head>
 <body>
 <main>
   <aside><a href="./">← Back to Chakhna</a><strong>Good food.<br>Good mood.</strong></aside>
   <section>
     <header><img src="logo.jpg" alt="" width="46" height="46"> CHAKHNA / KANPUR</header>
-    <h1>My account</h1>
-    <p role="status">Checking your session…</p>
-    <form hidden>
+    <h1>Sign in</h1>
+    <p role="status"></p>
+    <form novalidate method="post">
+      <small id="googleNotice" role="status"></small>
       <div id="quick" hidden><div id="google"></div><small>New here? Google creates your account in one step.</small><span>or use a password</span></div>
-      <label><span id="identifierLabel">Username or verified email</span><input name="identifier" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" required></label>
+      <label><span id="identifierLabel">Username or verified email</span><input name="identifier" aria-describedby="identityError signupHint" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" required></label>
+      <small id="identityError" role="alert"></small>
       <small id="signupHint" hidden>Choose 3–30 letters, numbers or underscores. No email needed. Save your username and password for next time.</small>
-      <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required></label>
+      <label>Password<input name="password" aria-describedby="passwordError" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required></label>
+      <small id="passwordError" role="alert"></small>
+      <p id="authError" role="alert" hidden></p>
       <button>Sign in</button>
       <button type="button" class="secondary">Create an account</button>
     </form>
