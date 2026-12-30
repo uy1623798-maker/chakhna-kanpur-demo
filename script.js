@@ -3,13 +3,6 @@ const tour=q('.walkthrough'),stage=q('.walk-stage'),controls=q('.room'),views=q(
 const clamp=x=>Math.max(0,Math.min(1,x));
 const tables=q('.tables');
 let inDining=false,inside=false,inKitchen=false,start,angle=0;
-for(const [wall,items] of [['.left',[0,1,5,6]],['.right',[2,3,4,8]]]){
- for(const n of items){
- const tile=document.createElement('div');
- tile.className='plate-shot';
- tile.style.setProperty('--pos',((39+n%5*284)/1256*100)+'% '+((343+Math.floor(n/5)*252)/774*100)+'%');
- q(wall).append(tile);
- }}
 function turn(a){
  angle=Math.max(-1,Math.min(1,a));
  if(inDining){
