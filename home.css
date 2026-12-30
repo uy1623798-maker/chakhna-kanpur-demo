@@ -98,3 +98,7 @@
 
 .featured:not(.nearby) :is(.feature-image,.best-photo span),
 .plates:not(.nearby) figure div{background-image:none!important}
+
+.feature-copy .feature-price,.dishes figcaption small{display:block;color:#ffdc83;font:700 14px/1.35 "DM Sans",sans-serif;letter-spacing:0;margin-top:5px}
+.dishes figcaption{font-size:clamp(17px,1.5vw,24px);padding:12px 4%;flex:1}
+.dishes figure div{flex-shrink:0}

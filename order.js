@@ -20,11 +20,11 @@ const menu = [
   ["Chicken Tikka", [169, 229], "Non-Veg", "Chicken starters (saucy)", 17],
   ["Tandoori Chicken", [219, 399], "Non-Veg", "Chicken starters (saucy)", 18],
   ["Dragon Egg Fry", [69], "Non-Veg", "Chakhna Special", 19],
-  ["Veg Fried Rice", [39, 69], "Veg", "Chinese rice", 20],
-  ["Egg Fried Rice", [59, 99], "Non-Veg", "Chinese rice", 21],
-  ["Chicken Fried Rice", [79, 149], "Non-Veg", "Chinese rice", 22],
-  ["Schezwan Veg Fried Rice", [79, 149], "Veg", "Chinese rice", 23],
-  ["Schezwan Chicken Fried Rice", [99, 169], "Non-Veg", "Chinese rice", 24],
+  ["Veg Fried Rice", [39, 69], "Veg", "Fried Rice", 20],
+  ["Egg Fried Rice", [59, 99], "Non-Veg", "Fried Rice", 21],
+  ["Chicken Fried Rice", [79, 149], "Non-Veg", "Fried Rice", 22],
+  ["Schezwan Veg Fried Rice", [79, 149], "Veg", "Fried Rice", 23],
+  ["Schezwan Chicken Fried Rice", [99, 169], "Non-Veg", "Fried Rice", 24],
   ["Veg Hakka Noodles", [99], "Veg", "Noodles", 25],
   ["Chicken Hakka Noodles", [119], "Non-Veg", "Noodles", 26],
   ["Honey Chilli Potato", [79], "Veg", "Veg starters", 3],
@@ -34,6 +34,12 @@ const menu = [
   ["Tandori Fish", [139], "Non-Veg", "Fish", "plate2.webp|96% 89%|340%"],
   ["Kalegi Masala Fry", [99], "Non-Veg", "Chakhna Special", "plate6.webp|8% 92%|300%"]
 ];
+// Preserve the existing cart keys while displaying dishes in PDF section order.
+const menuOrder=[0,1,2,3,27,4,5,6,7,15,16,9,8,13,10,28,11,12,14,17,18,29,30,31,19,32,20,21,22,23,24,25,26];
+function dishIds(group){
+ if(group==='Chakhna Special')return [19,32,13];
+ return menuOrder.filter(i=>matchesCategory(menu[i],group));
+}
 function photoStyle(i){
  const pic=menu[i][4];
  if(typeof pic==='string'){
@@ -47,12 +53,12 @@ function portion(name,j){
 }
 const root=document.querySelector('#order'), get=s=>root.querySelector(s);
 const cart=new Map(), dialog=get('dialog'), form=get('form'), fields=form.elements;
-const categories=['All','Veg','Non-Veg',...new Set(menu.map(d=>d[3])),'Chicken','Tandoori','Egg'];
+const categories=['All','Veg','Non-Veg',...new Set(menuOrder.map(i=>menu[i][3])),'Chicken','Tandoori','Egg'];
 const requested=new URLSearchParams(location.search).get('category');
-let category=categories.includes(requested)?requested:'All';
+let category=requested==='Chinese rice'?'Fried Rice':categories.includes(requested)?requested:'All';
 function matchesCategory([name,,diet,group],categoryFilter=category){
  if(categoryFilter==='Tandoori')return /Tikka|Tandoori|Tandori/.test(name);
- if(categoryFilter==='Chakhna Special'&&name==='Chicken Fry')return true;
+
  if(categoryFilter==='Chicken'||categoryFilter==='Egg')return name.includes(categoryFilter)||(categoryFilter==='Chicken'&&name==='Lemon Pepper Dry');
  return categoryFilter==='All'||diet===categoryFilter||group===categoryFilter;
 }
@@ -69,14 +75,22 @@ function step(key,featured=false){
   ? `<div class="qty"><button data-less="${key}" aria-label="Remove one ${name}">−</button>${cart.get(key)}<button data-more="${key}" aria-label="Add one ${name}">+</button></div>`
   : `<button class="add" data-more="${key}" aria-label="Add ${name}">${featured?'+ Add to Cart':'Add +'}</button>`;
 }
+function startingPrice(group){
+ return 'From ₹'+Math.min(...dishIds(group).flatMap(i=>menu[i][1]));
+}
+for(const card of document.querySelectorAll('.feature-card')){
+ const group=new URL(card.href).searchParams.get('category');
+ card.querySelector('.feature-price').textContent=startingPrice(group);
+}
 const wallMenu=document.querySelector('#wall-menu');
 if(wallMenu){
  const items=wallMenu.querySelector('.wall-items');
  document.querySelectorAll('.plate-shot[data-group]').forEach(frame=>{
+  frame.querySelector('.plaque span').textContent=startingPrice(frame.dataset.group);
   frame.onclick=()=>{
    wallMenu.querySelector('h2').textContent=frame.querySelector('b').textContent;
-   items.innerHTML=menu.map(([name,prices,diet],i)=>{
-    if(!matchesCategory(menu[i],frame.dataset.group))return '';
+   items.innerHTML=dishIds(frame.dataset.group).map(i=>{
+    const [name,prices,diet]=menu[i];
     const rates=prices.map((price,j)=>{
      const key=i+'-'+j;
      return `<div class="wall-rate"><strong>₹${price} ${portion(name,j)}</strong><div data-key="${key}">${step(key)}</div></div>`;
@@ -119,7 +133,7 @@ const dishImages=new IntersectionObserver(entries=>{
 function list(){
  dishImages.disconnect();
  const term=get('input').value.trim().toLowerCase();
- const ids=menu.map((_,i)=>i).filter(i=>matchesCategory(menu[i])&&menu[i][0].toLowerCase().includes(term));
+ const ids=dishIds(category).filter(i=>menu[i][0].toLowerCase().includes(term));
  get('.found').textContent=ids.length?ids.length+' dishes · '+category+' · Menu photos & AI illustrations':'No matches. Try another dish or category.';
  get('.choices').innerHTML=ids.map(i=>{
  const [name,prices,diet,group]=menu[i];

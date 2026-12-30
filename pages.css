@@ -49,3 +49,5 @@
  .inner .cover{height:42vh}
 }
 @media(max-width:480px){.inner .pair{grid-template-columns:100%;gap:0}}
+
+.inner .tiles b small{display:block;color:#ffdc83;font-size:.85em;margin-top:4px}
