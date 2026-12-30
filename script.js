@@ -37,7 +37,7 @@ board.onclick=e=>{e.preventDefault();travel(1)};
 const couple=q('.couple');
 const smileImage=new Image();
 smileImage.onload=()=>couple.classList.add('smile-ready');
-smileImage.src='smiles.webp';
+
 let distance=0,target=0,tick=0,last=0;
 function animateWalk(now){
  const dt=Math.min(50,now-last);
@@ -114,9 +114,14 @@ function render(){
  const progress=clamp(-tour.getBoundingClientRect().top/(tour.offsetHeight-stage.offsetHeight));
  if(progress>0 && !stage.classList.contains('near-entry')){
   stage.classList.add('near-entry');
+  smileImage.src='smiles.webp';
   guests.forEach(clip=>clip.poster=clip.dataset.poster);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
    q('.aisle video').preload='auto';
+ }
+ if(progress>.28 && !stage.classList.contains('near-menu')){
+  stage.classList.add('near-menu');
+  board.querySelectorAll('img[data-src]').forEach(img=>img.src=img.dataset.src);
  }
  stage.classList.toggle('past-road',progress>.08);
  walk(progress*.63/.49);
@@ -222,4 +227,4 @@ const nearby=new IntersectionObserver(entries=>{
   nearby.unobserve(entry.target);
  }
 },{rootMargin:'600px'});
-nearby.observe(q('.takeout'));
+document.querySelectorAll('.takeout,.featured,.plates').forEach(section=>nearby.observe(section));

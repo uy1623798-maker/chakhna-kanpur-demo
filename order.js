@@ -84,7 +84,15 @@ function renderBest(){
    <h3>${name}</h3><div class="best-rates">${rates}</div></article>`;
  }).join('');
 }
+// Only request sprite sheets for dishes approaching the viewport.
+const dishImages=new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting){
+  entry.target.classList.add('nearby');
+  dishImages.unobserve(entry.target);
+ }
+},{rootMargin:'500px'});
 function list(){
+ dishImages.disconnect();
  const term=get('input').value.trim().toLowerCase();
  const ids=menu.map((_,i)=>i).filter(i=>matchesCategory(menu[i])&&menu[i][0].toLowerCase().includes(term));
  get('.found').textContent=ids.length?ids.length+' dishes · '+category+' · Menu photos & AI illustrations':'No matches. Try another dish or category.';
@@ -97,6 +105,7 @@ function list(){
  }).join('');
  return `<article>${photo}<div><small class="${diet}">${diet} · ${group}</small><h4>${name}</h4>${name==='Chicken Tikka'?'<small>Boneless · 8 pcs</small>':''}</div><div class="amount" data-id="${i}">${options}</div></article>`;
  }).join('');
+ root.querySelectorAll('.dish-photo').forEach(photo=>dishImages.observe(photo));
 }
 get('.filters').innerHTML=categories.map(c=>'<button aria-pressed="'+(c===category)+'">'+c+'</button>').join('');
 get('input').oninput=list;
@@ -176,11 +185,4 @@ function restoreBasket(){
 }
 restoreBasket();
 window.addEventListener('pageshow',event=>{if(event.persisted)restoreBasket()});
-const loadMenu=new IntersectionObserver(entries=>{
- if(entries.some(e=>e.isIntersecting)){
-  root.classList.add('nearby');loadMenu.disconnect();
- }
-},{rootMargin:'700px'});
-loadMenu.observe(root);
 })();
-if(location.hash==='#order')document.getElementById('order').classList.add('nearby');

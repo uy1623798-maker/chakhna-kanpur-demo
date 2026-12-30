@@ -63,7 +63,7 @@
 
 
 
-#order:not(.nearby) .dish-photo span{background-image:none!important}
+#order .dish-photo:not(.nearby) span{background-image:none!important}
 html:has(#order:target){scroll-behavior:auto}
 #order article,.dishes figure{position:relative}
 .dishes figure.tempt{overflow:visible}

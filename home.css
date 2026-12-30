@@ -95,3 +95,6 @@
 @media(max-width:1050px){.best-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:790px){.best-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:535px){.best-grid{gap:10px}.best h3{margin:12px 10px 8px;font-size:18px}.best-rates{margin:0 10px 12px;flex-direction:column}.best-rate strong{margin-bottom:5px;font-size:16px}.best .add{font-size:13px}.best-photo small{top:7px;left:7px;padding:4px 6px;font-size:10px}}
+
+.featured:not(.nearby) :is(.feature-image,.best-photo span),
+.plates:not(.nearby) figure div{background-image:none!important}
