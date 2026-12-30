@@ -6,7 +6,9 @@ datasource db {
 }
 model Customer {
   id String @id @db.Uuid
-  email String
+  email String?
+  username String? @unique
+  passwordHash String?
   googleSub String? @unique
   name String
   createdAt DateTime @default(now())
@@ -47,4 +49,5 @@ model KitchenDesk {
   id Int @id
   seen DateTime
 }
+
 

@@ -1,5 +1,8 @@
 import {OAuth2Client} from 'google-auth-library'
-import {randomUUID} from 'node:crypto'
+import {randomUUID,scrypt,timingSafeEqual} from 'node:crypto'
+import {promisify} from 'node:util'
+const derive=promisify(scrypt)
+const passwordKey=(password,salt)=>derive(password,salt,64,{N:32768,r:8,p:3,maxmem:64*1024*1024})
 const google=new OAuth2Client()
 const audience='1020542622443-nrtmrlskb6h2teoo7diilvqq26snpnj6.apps.googleusercontent.com'
 async function verifyGoogle(idToken){
@@ -17,9 +20,12 @@ const credentials = z.object({
   email: z.string().trim().email().max(254),
   password: z.string().min(8).max(128)
 })
-const signup = credentials.extend({name:z.string().trim().min(1).max(80)})
+const localCredentials=z.object({
+  username:z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,30}$/),
+  password:credentials.shape.password
+})
 const digest = value => createHash('sha256').update(value).digest('hex')
-const profile = {email:true,name:true}
+const profile = {email:true,name:true,username:true}
 
 export function buildApp(db, auth, origin, verify=verifyGoogle) {
   const app = express()
@@ -96,21 +102,35 @@ export function buildApp(db, auth, origin, verify=verifyGoogle) {
   })
   api.post(['/signup','/login'],rateLimit({limit:12,windowMs:60000}),async(req,res)=>{
     const registering=req.path==='/signup'
-    const input=(registering?signup:credentials).safeParse(req.body)
-    if(!input.success) return res.status(400).json({message:'Check your details and use an 8–128 character password.'})
-    const {name,email,password}=input.data
-    const client=auth()
-    const {data,error}=registering
-      ? await client.signUp({email,password,options:{data:{name},emailRedirectTo:origin+'/account.html'}})
-      : await client.signInWithPassword({email,password})
-    if(error){
-      if(error.status===429) return res.sendStatus(429)
-      if(registering && (error.code==='email_address_not_authorized' || error.status>=500))
-        return res.status(503).json({message:'Confirmation emails are temporarily unavailable. Please try again later.'})
-      if(!error.status || error.status>=500) return res.sendStatus(503)
-      return res.status(400).json({message:registering?'Could not register. Try a stronger password or sign in.':'Check your email and password and confirm your email first.'})
+    if(registering || req.body?.username!==undefined){
+      const parsed=localCredentials.safeParse(req.body)
+      if(!parsed.success)return res.status(400).json({message:'Use a username with 3–30 letters, numbers or underscores and a password of 8–128 characters.'})
+      const {username,password}=parsed.data
+      const found=registering?null:await db.customer.findUnique({where:{username},select:{id:true,passwordHash:true,...profile}})
+      const [salt,stored]=found?.passwordHash?.split(':')||[randomBytes(16).toString('hex')]
+      const derived=await passwordKey(password,salt)
+      if(!registering&&(!stored||!timingSafeEqual(derived,Buffer.from(stored,'hex'))))
+        return res.status(401).json({message:'Incorrect username or password.'})
+      const token=randomBytes(32).toString('hex')
+      const expiresAt=new Date(Date.now()+3600000)
+      try{
+        const customer=await db.$transaction(async tx=>{
+          const saved=found||await tx.customer.create({data:{id:randomUUID(),name:username,username,passwordHash:salt+':'+derived.toString('hex')},select:{id:true,...profile}})
+          await tx.customerSession.deleteMany({where:{OR:[{expiresAt:{lte:new Date()}},...(res.locals.digest?[{digest:res.locals.digest}]:[])]}})
+          await tx.customerSession.create({data:{digest:digest(token),customerId:saved.id,expiresAt}})
+          return {name:saved.name,username,email:null}
+        })
+        return res.cookie(key,token,{...cookie,expires:expiresAt}).json({customer})
+      }catch(error){
+        if(error.code==='P2002')return res.status(409).json({message:'Username taken. Pick another or sign in.'})
+        throw error
+      }
     }
-    if(!data.session) return res.json({confirm:true})
+    const input=credentials.safeParse(req.body)
+    if(!input.success)return res.status(400).json({message:'Enter your username or a valid email and password.'})
+    const {data,error}=await auth().signInWithPassword(input.data)
+    if(error?.status===429)return res.sendStatus(429)
+    if(error||!data?.session)return res.status(401).json({message:'Could not sign in. Use your verified email and password, or continue with Google.'})
     const user=data.user
     const fields={email:user.email,name:z.string().trim().min(1).max(80).catch('Customer').parse(user.user_metadata?.name)}
     const token=randomBytes(32).toString('hex')

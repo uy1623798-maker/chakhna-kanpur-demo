@@ -9,8 +9,10 @@ let signup=false
 function mode(create){
   signup=create
   title.textContent=submit.textContent=create?'Create account':'Sign in'
-  fields.name.parentElement.hidden=!create
-  fields.name.required=create
+  document.querySelector('#identifierLabel').textContent=create?'Choose a username':'Username or verified email'
+  document.querySelector('#signupHint').hidden=!create
+  fields.identifier.maxLength=create?30:254
+  if(create&&fields.identifier.value.includes('@'))fields.identifier.value=''
   fields.password.autocomplete=create?'new-password':'current-password'
   toggle.textContent=create?'Already registered? Sign in':'Create an account'
   statusLine.textContent=''
@@ -21,7 +23,7 @@ async function request(action,body){
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
   }:{cache:'no-store'})
   if(response.status===204) return {}
-  if(response.status===429) throw Error('Too many attempts. Try Google or wait before retrying by email.')
+  if(response.status===429) throw Error('Too many attempts. Try Google or wait before trying again.')
   if(!response.headers.get('content-type')?.includes('application/json')) throw Error('Accounts are currently unavailable. Please try again later.')
   const result=await response.json()
   if(!response.ok) throw Object.assign(Error(result.message || 'Please try again later.'),{status:response.status})
@@ -31,7 +33,7 @@ async function run(action,body){
   submit.disabled=toggle.disabled=logout.disabled=true
   statusLine.textContent='Please wait…'
   try{
-    const {customer,confirm}=await request(action,body)
+    const {customer}=await request(action,body)
     form.reset()
     details.hidden=true
     form.hidden=!!customer
@@ -40,7 +42,7 @@ async function run(action,body){
     if(!customer)loadGoogle()
     if(customer){
       title.textContent='Welcome, '+customer.name
-      statusLine.textContent=customer.email
+      statusLine.textContent=customer.email||"@"+customer.username
       if(new URLSearchParams(location.search).get('checkout')==='1'){
         location.replace('checkout.html')
         return
@@ -48,7 +50,7 @@ async function run(action,body){
       const ticket=new URLSearchParams(location.search).get('track')
       if(ticket&&/^[a-f0-9-]{36}$/i.test(ticket)){location.replace('track.html?id='+ticket);return}
       render(await request('profile'))
-    }else if(confirm) statusLine.textContent='Check your inbox for a confirmation link, then sign in.'
+    }
   }catch(error){
     if(action==='me'){form.hidden=false;profile.hidden=true;mode(false);loadGoogle()}
     statusLine.textContent=error.message
@@ -58,7 +60,9 @@ async function run(action,body){
 }
 form.onsubmit=e=>{
   e.preventDefault()
-  run(signup?'signup':'login',Object.fromEntries(new FormData(form)))
+  const identifier=fields.identifier.value.trim()
+  const field=!signup&&identifier.includes('@')?'email':'username'
+  run(signup?'signup':'login',{[field]:identifier,password:fields.password.value})
 }
 logout.onclick=()=>run('logout',{})
 if(location.hash && location.hash!=="#orders") history.replaceState(null,'',location.pathname+location.search)
