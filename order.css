@@ -124,3 +124,6 @@ html:has(#order:target){scroll-behavior:auto}
 .oak-list strong{white-space:nowrap}
 .oak-end a{color:inherit;font-weight:bold}
 @media(max-width:480px){.oak-list section div,.oak-end{font-size:14px}.oak-title small{letter-spacing:.12em}#order .choices h4{font-size:18px}}
+
+#order .rate strong{line-height:1.25}
+@media(max-width:480px){#order .rate strong{font-size:14px}.oak-list section div{overflow-wrap:anywhere}}

@@ -3,11 +3,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="icon" href="logo.jpg" type="image/jpeg">
 <link rel="stylesheet" href="pages.css">
 <script defer src="pages.js"></script>
-<link rel="stylesheet" href="about.css?v=2">
+<link rel="stylesheet" href="about.css?v=3">
 <title>About Chakhna Kanpur | Meet Owner Priyanshu Kumar</title>
 <meta name="description" content="Meet Priyanshu Kumar, owner of Chakhna on Indira Nagar Road in Kalyanpur, Kanpur. Explore the food and find out how to plan a group meal.">
 <link rel="canonical" href="https://uy1623798-maker.github.io/chakhna-kanpur-demo/about.html">
@@ -72,11 +72,25 @@
 <link rel="stylesheet" href="footer.css">
 </head>
 <body class="inner">
-<nav class="explore-nav" aria-label="Explore Chakhna"><a href="./">Home</a><a href="about.html" aria-current="page">About Us</a><a href="menu.html">Menu</a><a href="gallery.html">Gallery</a><a href="reviews.html">Reviews</a><a href="party.html">Party &amp; Collabs</a><a href="contact.html">Contact</a></nav>
+<header class="ab-head"><div>
+<a class="ab-brand" href="./"><img src="logo.jpg" width="44" height="44" alt=""><span>Cha<em>kh</em>na<small>Kanpur</small></span></a>
+<button type="button" aria-expanded="false" aria-controls="ab-nav" aria-label="Toggle navigation" onclick="this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')!=='true')">☰</button>
+<nav id="ab-nav" class="explore-nav" aria-label="Explore Chakhna"><a href="./">Home</a><a href="about.html" aria-current="page">About Us</a><a href="menu.html">Menu</a><a href="gallery.html">Gallery</a><a href="reviews.html">Reviews</a><a href="party.html">Party &amp; Collabs</a><a href="contact.html">Contact</a></nav>
+<a class="ab-button" href="menu.html#order">Order Now</a>
+</div></header>
 <main>
-<div class="wrap about-intro"><div><div class="eyebrow">Chakhna &nbsp; / &nbsp; About us</div><h1>Meet at the <em>red counter.</em></h1><p>On Indira Nagar Road in Kalyanpur, look for the red sign with a chilli under the last letter. That’s Chakhna.</p>
-<p>Our favourite way to order for a table? Start with crispy corn and chicken lollipops to pass around. Add paneer tikka from the tandoor, then share a bowl of Schezwan fried rice.</p>
-<p>Coming with a crowd? Tell us your date and how many plates you have in mind.</p><a class="pill " href="menu.html">Explore the menu →</a><a class="pill dark" href="party.html">Plan a gathering</a></div></div>
+<section class="ab-story">
+<div><span class="ab-tag">About Chakhna Kanpur</span>
+<h1>Where great food meets <em>great vibes!</em></h1>
+<p>Welcome to Chakhna, our red counter on Indira Nagar Road in Kalyanpur. Stop by for a quick plate of chilli potato, or pull up with friends and pass around the chicken lollipops and smoky paneer tikka.</p>
+<p>Planning a family meal or bringing a bigger group? Pick your favourites from the menu or <a href="party.html">plan a gathering</a> with us.</p>
+<div class="ab-actions"><a class="ab-button" href="menu.html">Explore Our Menu</a><a class="ab-button secondary" href="https://maps.app.goo.gl/QcWCdZTQ2b14dNia7?g_st=awb">Get Directions</a></div></div>
+<img class="ab-outlet" src="about-outlet.png" alt="Red Chakhna Kanpur kiosk under a tree on Indira Nagar Road" fetchpriority="high">
+</section>
+<section class="ab-specials" aria-label="Menu specialities">
+<a href="menu.html?category=Non-Veg#order"><img src="about-chicken.jpg" alt="Chicken lollipops with green chutney"><h2>Non-Veg Specialities</h2><p>Chicken lollipops, dragon chicken, garlic chicken, tandoori chicken dragon egg fry and rawa fish.</p></a>
+<a href="menu.html?category=Veg#order"><img src="about-paneer.jpg" alt="Paneer tikka grilled with peppers and onions"><h2>Veg Specialities</h2><p>Paneer tikka, mushroom tikka, crispy corn, chilli potato and vegetable Hakka noodles.</p></a>
+</section>
 <section class="owner-section" aria-labelledby="owner-name">
  <div class="wrap">
   <div class="owner-photo" role="img" aria-label="Priyanshu Kumar, owner of Chakhna Kanpur"></div>
@@ -93,6 +107,7 @@
  </div>
 </section>
 </main>
+<div class="ab-dock"><a href="https://wa.me/919470049202?text=Hi%20Chakhna%2C%20I%20would%20like%20to%20order." aria-label="Order on WhatsApp"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21l1.4-5A9 9 0 1 1 8 19.6Z"/></svg><span>Order on WhatsApp</span></a><a href="menu.html">Menu</a></div>
 <footer class="site-end">
  <div class="end-columns">
   <div>

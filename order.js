@@ -1,48 +1,66 @@
 (() => {
 const menu = [
-  ["Lemon Coriander Soup", [39], "Veg", "Soups"],
-  ["Hot & Sour Veg Soup", [49], "Veg", "Soups"],
-  ["Hot & Sour Chicken Soup", [59], "Non-Veg", "Soups"],
-  ["Chilli Potato", [69], "Veg", "Veg starters"],
-  ["Salt & Pepper Crispy Corn", [69], "Veg", "Veg starters"],
-  ["Chilli Crispy Corn", [79], "Veg", "Veg starters"],
-  ["Chilli Mushroom", [89], "Veg", "Veg starters"],
-  ["Chilli Paneer", [99], "Veg", "Veg starters"],
-  ["Chicken Popcorn", [129], "Non-Veg", "Chicken starters (dry)"],
-  ["Garlic Chicken", [149], "Non-Veg", "Chicken starters (dry)"],
-  ["Lemon Pepper Dry", [169], "Non-Veg", "Chicken starters (dry)"],
-  ["Dragon Chicken", [129], "Non-Veg", "Chicken starters (saucy)"],
-  ["Chicken Schezwan", [139], "Non-Veg", "Chicken starters (saucy)"],
-  ["Chilli Chicken", [149], "Non-Veg", "Chicken starters (saucy)"],
-  ["Chicken Lollipop", [119, 199], "Non-Veg", "Chicken starters (saucy)"],
-  ["Mushroom Tikka", [119], "Veg", "Tandoori (veg)"],
-  ["Paneer Tikka", [149], "Veg", "Tandoori (veg)"],
-  ["Chicken Tikka", [169, 299], "Non-Veg", "Tandoori (non-veg)"],
-  ["Tandoori Chicken", [219, 399], "Non-Veg", "Tandoori (non-veg)"],
-  ["Dragon Egg", [69], "Non-Veg", "Egg"],
-  ["Veg Fried Rice", [39, 69], "Veg", "Chinese rice"],
-  ["Egg Fried Rice", [59, 99], "Non-Veg", "Chinese rice"],
-  ["Chicken Fried Rice", [79, 149], "Non-Veg", "Chinese rice"],
-  ["Schezwan Veg Fried Rice", [79, 149], "Veg", "Chinese rice"],
-  ["Schezwan Chicken Fried Rice", [99, 169], "Non-Veg", "Chinese rice"],
-  ["Veg Hakka Noodles", [89], "Veg", "Noodles"],
-  ["Chicken Hakka Noodles", [109], "Non-Veg", "Noodles"]
+  ["Lemon Coriander Soup", [39], "Veg", "Soups", 0],
+  ["Hot & Sour Veg Soup", [49], "Veg", "Soups", 1],
+  ["Hot & Sour Chicken Soup", [59], "Non-Veg", "Soups", 2],
+  ["Chilli Potato", [69], "Veg", "Veg starters", 3],
+  ["Salt & Pepper Crispy Corn", [79], "Veg", "Veg starters", 4],
+  ["Chilli Crispy Corn", [89], "Veg", "Veg starters", 5],
+  ["Chilli Mushroom", [89], "Veg", "Veg starters", 6],
+  ["Chilli Paneer", [99], "Veg", "Veg starters", 7],
+  ["Chicken Popcorn", [139], "Non-Veg", "Chicken starters (dry)", 8],
+  ["Garlic Chicken", [129], "Non-Veg", "Chicken starters (dry)", 9],
+  ["Lemon Pepper Dry", [169], "Non-Veg", "Chicken starters (dry)", 10],
+  ["Dragon Chicken", [129], "Non-Veg", "Chicken starters (saucy)", 11],
+  ["Chicken Schezwan", [139], "Non-Veg", "Chicken starters (saucy)", 12],
+  ["Chicken Fry", [149], "Non-Veg", "Chicken starters (dry)", "plate8.webp|50% 47%|340%"],
+  ["Chicken Lollipop", [129, 219], "Non-Veg", "Chicken starters (saucy)", 14],
+  ["Mushroom Tikka", [129], "Veg", "Veg starters", 15],
+  ["Paneer Tikka", [149], "Veg", "Veg starters", 16],
+  ["Chicken Tikka", [169, 229], "Non-Veg", "Chicken starters (saucy)", 17],
+  ["Tandoori Chicken", [219, 399], "Non-Veg", "Chicken starters (saucy)", 18],
+  ["Dragon Egg Fry", [69], "Non-Veg", "Chakhna Special", 19],
+  ["Veg Fried Rice", [39, 69], "Veg", "Chinese rice", 20],
+  ["Egg Fried Rice", [59, 99], "Non-Veg", "Chinese rice", 21],
+  ["Chicken Fried Rice", [79, 149], "Non-Veg", "Chinese rice", 22],
+  ["Schezwan Veg Fried Rice", [79, 149], "Veg", "Chinese rice", 23],
+  ["Schezwan Chicken Fried Rice", [99, 169], "Non-Veg", "Chinese rice", 24],
+  ["Veg Hakka Noodles", [99], "Veg", "Noodles", 25],
+  ["Chicken Hakka Noodles", [119], "Non-Veg", "Noodles", 26],
+  ["Honey Chilli Potato", [79], "Veg", "Veg starters", 3],
+  ["Chicken Masala Fry", [179], "Non-Veg", "Chicken starters (dry)", "plate8.webp|94% 28%|480%"],
+  ["Rawa Fish", [119], "Non-Veg", "Fish", "plate2.webp|10% 85%|300%"],
+  ["Masala Fry Fish", [129], "Non-Veg", "Fish", "plate2.webp|45% 3%|350%"],
+  ["Tandori Fish", [139], "Non-Veg", "Fish", "plate2.webp|96% 89%|340%"],
+  ["Kalegi Masala Fry", [99], "Non-Veg", "Chakhna Special", "plate6.webp|8% 92%|300%"]
 ];
+function photoStyle(i){
+ const pic=menu[i][4];
+ if(typeof pic==='string'){
+  const [file,pos,size]=pic.split('|');
+  return `background-image:url(${file});background-position:${pos};background-size:${size} auto`;
+ }
+ return `background-image:url(food-${Math.floor(pic/9)}.webp);background-position:${pic%3*50}% ${Math.floor(pic%9/3)*50}%`;
+}
+function portion(name,j){
+ return name==='Chicken Lollipop' ? (j?'6 pcs':'3 pcs') : '';
+}
 const root=document.querySelector('#order'), get=s=>root.querySelector(s);
 const cart=new Map(), dialog=get('dialog'), form=get('form'), fields=form.elements;
-const categories=['All','Veg','Non-Veg',...new Set(menu.map(d=>d[3])),'Chicken','Tandoori'];
+const categories=['All','Veg','Non-Veg',...new Set(menu.map(d=>d[3])),'Chicken','Tandoori','Egg'];
 const requested=new URLSearchParams(location.search).get('category');
 let category=categories.includes(requested)?requested:'All';
 function matchesCategory([name,,diet,group]){
- if(category==='Tandoori')return group.startsWith('Tandoori');
- if(category==='Chicken'||category==='Egg')return name.includes(category);
+ if(category==='Tandoori')return /Tikka|Tandoori|Tandori/.test(name);
+ if(category==='Chakhna Special'&&name==='Chicken Fry')return true;
+ if(category==='Chicken'||category==='Egg')return name.includes(category)||(category==='Chicken'&&name==='Lemon Pepper Dry');
  return category==='All'||diet===category||group===category;
 }
 // The printed menu lists two rates for some dishes without naming the portions.
 function item(key){
  const [i,j]=key.split('-');
- const [dish,prices]=menu[i], price=prices[j];
- return {name:prices.length>1?dish+' (₹'+price+')':dish,price};
+ const [dish,prices]=menu[i], price=prices[j],label=portion(dish,Number(j));
+ return {name:prices.length>1?dish+' '+(label?label+' ':'')+'(₹'+price+')':dish,price};
 }
 const best=document.querySelector('#best-sellers');
 function step(key,featured=false){
@@ -53,31 +71,31 @@ function step(key,featured=false){
 }
 function renderBest(){
  if(!best)return;
- const picks=['Chicken Lollipop','Chicken Popcorn','Chilli Chicken','Dragon Chicken','Chilli Potato','Paneer Tikka','Chilli Paneer'];
+ const picks=['Chicken Lollipop','Chicken Popcorn','Chicken Fry','Dragon Chicken','Chilli Potato','Paneer Tikka','Rawa Fish'];
  best.querySelector('.best-grid').innerHTML=picks.map(name=>{
   const i=menu.findIndex(d=>d[0]===name);
   if(i<0)return '';
   const [,prices,diet]=menu[i];
   const rates=prices.map((price,j)=>{
    const key=i+'-'+j;
-   return `<div class="best-rate"><strong>₹${price}</strong><div data-key="${key}">${step(key,true)}</div></div>`;
+   return `<div class="best-rate"><strong>₹${price} ${portion(name,j)}</strong><div data-key="${key}">${step(key,true)}</div></div>`;
   }).join('');
-  return `<article><div class="best-photo"><span style="background-image:url(food-${Math.floor(i/9)}.webp);background-position:${i%3*50}% ${Math.floor(i%9/3)*50}%"></span><small class="${diet}">${diet}</small></div>
+  return `<article><div class="best-photo"><span style="${photoStyle(i)}"></span><small class="${diet}">${diet}</small></div>
    <h3>${name}</h3><div class="best-rates">${rates}</div></article>`;
  }).join('');
 }
 function list(){
  const term=get('input').value.trim().toLowerCase();
  const ids=menu.map((_,i)=>i).filter(i=>matchesCategory(menu[i])&&menu[i][0].toLowerCase().includes(term));
- get('.found').textContent=ids.length?ids.length+' dishes · '+category+' · AI food illustrations':'No matches. Try another dish or category.';
+ get('.found').textContent=ids.length?ids.length+' dishes · '+category+' · Menu photos & AI illustrations':'No matches. Try another dish or category.';
  get('.choices').innerHTML=ids.map(i=>{
  const [name,prices,diet,group]=menu[i];
- const photo=`<div class="dish-photo" aria-hidden="true"><span style="background-image:url(food-${Math.floor(i/9)}.webp);background-position:${i%3*50}% ${Math.floor(i%9/3)*50}%"></span></div>`;
+ const photo=`<div class="dish-photo" aria-hidden="true"><span style="${photoStyle(i)}"></span></div>`;
  const options=prices.map((price,j)=>{
   const key=i+'-'+j;
-  return `<div class="rate"><strong>₹${price}</strong><div data-key="${key}">${step(key)}</div></div>`;
+  return `<div class="rate"><strong>₹${price} ${portion(name,j)}</strong><div data-key="${key}">${step(key)}</div></div>`;
  }).join('');
- return `<article>${photo}<div><small class="${diet}">${diet} · ${group}</small><h4>${name}</h4></div><div class="amount" data-id="${i}">${options}</div></article>`;
+ return `<article>${photo}<div><small class="${diet}">${diet} · ${group}</small><h4>${name}</h4>${name==='Chicken Tikka'?'<small>Boneless · 8 pcs</small>':''}</div><div class="amount" data-id="${i}">${options}</div></article>`;
  }).join('');
 }
 get('.filters').innerHTML=categories.map(c=>'<button aria-pressed="'+(c===category)+'">'+c+'</button>').join('');
@@ -145,7 +163,7 @@ form.onsubmit=async e=>{
  output.value=['Hi Chakhna! This is '+fields.customer.value.trim()+'.',fields.mode.value,fields.address.required?fields.address.value:'',get('.summary').textContent,fields.notes.value,'Please confirm availability and final total.'].filter(Boolean).join('\n');
  output.hidden=false;get('.send').textContent='Copy message';output.scrollIntoView({block:'nearest'});
 };
-const basketKey='chakhna-printed-menu-v1';
+const basketKey='chakhna-qr-menu-v2';
 function restoreBasket(){
  try{
   const saved=JSON.parse(sessionStorage.getItem(basketKey)||'[]');

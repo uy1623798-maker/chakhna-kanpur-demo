@@ -17,4 +17,63 @@
  .owner-section .wrap p{font-size:16px;margin-inline:auto}
  .owner-links a:first-child{flex-direction:column}
 }
-.about-intro{text-align:center} .about-intro p{margin-inline:auto}
+body.inner{background:#100e0e;color:#e3dddd}
+.ab-head{background:#070505;border-bottom:1px solid #282121;position:relative;z-index:3}
+.ab-head>div,.inner main{width:min(1232px,calc(100% - 64px));margin:auto}
+.ab-head>div,.ab-brand,.ab-actions,.ab-dock a{display:flex;align-items:center;gap:12px}
+.ab-head>div{min-height:72px;justify-content:space-between}
+.ab-head button{display:none}
+.ab-brand{font:24px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:1px;color:white;text-decoration:none}
+.ab-brand img{border-radius:50%}
+.ab-brand em,.ab-story h1 em,.ab-specials h2{color:#ed002b;font-style:normal}
+.ab-brand small{display:block;font:800 11px system-ui;color:#ffd300;text-transform:uppercase;margin-top:5px}
+#ab-nav{background:none;padding:0;font-size:14px;gap:0}
+#ab-nav a{padding:10px 12px}
+#ab-nav a:is(:hover,[aria-current]){color:#ff2141;background:none}
+.inner main{padding:48px 0;display:grid;gap:64px}
+.ab-story,.ab-specials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:center}
+.ab-outlet{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px}
+.ab-tag{display:inline-block;background:#dc0024;color:white;transform:skewX(-10deg);font:900 12px system-ui;letter-spacing:1px;text-transform:uppercase;padding:3px 12px}
+.inner .ab-story h1,.ab-specials h2,.inner #owner-name{font:400 clamp(44px,4.25vw,62px)/1 'Bebas Neue',Impact,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.025em;margin:20px 0;color:white;text-wrap:wrap}
+.ab-story p{line-height:1.7;margin:20px 0}
+.ab-story p a{color:inherit}
+.ab-actions{margin-top:28px;flex-wrap:wrap}
+.ab-button,.ab-dock a{display:inline-flex;justify-content:center;border-radius:10px;padding:13px 22px;background:#e30026;color:white;text-decoration:none;font:800 14px 'DM Sans',sans-serif}
+.ab-button.secondary{background:#191616;border:1px solid #383131}
+.ab-button:hover,.ab-dock a:hover{filter:brightness(1.2)}
+.ab-specials{gap:24px;align-items:stretch}
+.ab-specials a{background:#191616;overflow:hidden;border-radius:19px;border:1px solid #332d2d;color:inherit;text-decoration:none}
+.ab-specials a:hover{border-color:#93716a}
+.ab-specials img{width:100%;height:224px;display:block;object-fit:cover}
+.ab-specials h2{font-size:29px;margin:25px 24px 9px;color:#ff163a}
+.ab-specials a+a h2{color:#1ac651}
+.ab-specials p{margin:0 24px 24px;font-size:14px;line-height:1.7}
+.owner-section{border:1px solid #332d2d;border-radius:20px}
+.owner-section .wrap{width:100%;padding:42px;grid-template-columns:28% 1fr;gap:7%}
+.owner-photo{width:min(100%,216px);justify-self:center}
+.inner #owner-name{font-size:38px;margin:12px 0 18px}
+.owner-section .wrap p,.owner-links{font-size:15px}
+.ab-dock{position:fixed;right:24px;bottom:24px;z-index:4}
+.ab-dock a:first-child{background:#09993c;display:flex;gap:8px;align-items:center;padding:13px;border-radius:50%}
+.ab-dock span,.ab-dock a+a{display:none}
+@media(max-width:980px){
+ .ab-head button{display:block;order:3;background:#211919;border-radius:10px;width:42px;height:42px}
+ .ab-head .ab-button{margin-left:auto;padding:11px}
+ #ab-nav{display:none;position:absolute;top:100%;left:0;right:0;background:#070505;padding:16px}
+ .ab-head button[aria-expanded=true]+#ab-nav{display:grid;justify-content:stretch}
+}
+@media(max-width:780px){
+ .ab-head>div,.inner main{width:calc(100% - 32px)}
+ .inner main{gap:56px}
+ .ab-story,.ab-specials,.owner-section .wrap{grid-template-columns:100%}
+ .ab-specials{gap:22px}
+ .owner-section .wrap{gap:30px;padding:32px 22px;text-align:left}
+ .owner-links{align-items:flex-start}
+ .owner-links a:first-child{flex-direction:row}
+ .ab-actions .ab-button{padding:13px 16px}
+ .ab-dock{inset:auto 0 0;background:#070505;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+ .ab-dock a:first-child{flex:1;border-radius:10px}
+ .ab-dock a+a,.ab-dock span{display:inline-flex}
+ .site-end .copyright{padding-bottom:100px}
+}
+@media(max-width:380px){.ab-brand{font-size:19px;gap:6px}.ab-head>div{gap:6px}.ab-actions .ab-button{padding:12px 9px;font-size:13px}}
