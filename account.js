@@ -40,9 +40,11 @@ async function run(action,body){
       title.textContent='Welcome, '+customer.name
       statusLine.textContent=customer.email
       if(new URLSearchParams(location.search).get('checkout')==='1'){
-        location.replace('menu.html?checkout=1')
+        location.replace('checkout.html')
         return
       }
+      const ticket=new URLSearchParams(location.search).get('track')
+      if(ticket&&/^[a-f0-9-]{36}$/i.test(ticket)){location.replace('track.html?id='+ticket);return}
       render(await request('profile'))
     }else if(confirm) statusLine.textContent='Check your inbox for a confirmation link, then sign in.'
   }catch(error){
@@ -105,6 +107,10 @@ function showOrders(rows){
     heading.textContent='#'+order.id.slice(0,8).toUpperCase()+' · '+order.status
     const date=new Date(order.createdAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'})
     item.append(heading,'\n'+date+' · '+(order.mode||'')+' · ₹'+(order.totalPaise/100).toFixed(2)+'\n'+order.summary)
+    const link=document.createElement('a')
+    link.href='track.html?id='+order.id
+    link.textContent=['Completed','Cancelled','Declined'].includes(order.status)?'View details →':'Track live →'
+    item.append(link)
     orders.append(item)
   }
   clearTimeout(timer)

@@ -21,6 +21,13 @@ export function connectOrders(api,db){
   res.locals.uid=s.customerId
   next()
  }
+ api.get('/ticket',customer,async(req,res)=>{
+  const id=req.query.id
+  if(!z.string().uuid().safeParse(id).success)return bad(res,'Invalid order number.')
+  const order=await db.customerOrder.findUnique({where:{id,customerId:res.locals.uid},select:{...visible,items:true,address:true,notes:true}})
+  if(!order)return bad(res,'Order not found for this account.',404)
+  res.json(order)
+ })
  api.get('/history',customer,async(req,res)=>{
   res.json(await db.customerOrder.findMany({where:{customerId:res.locals.uid},select:visible,orderBy:{createdAt:'desc'},take:50}))
  })

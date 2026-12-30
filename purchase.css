@@ -1,0 +1,61 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f9f4ea;color:#271c16;font:16px/1.5 system-ui,sans-serif}
+nav,nav a,footer,.line,.qty{display:flex;align-items:center}
+nav{background:#1b1613;color:#fff6e8;padding:15px max(5vw,calc(50% - 540px));gap:24px;font-size:14px}
+a{text-decoration:none;color:inherit;font-weight:750}
+nav a:first-child{margin-right:auto;gap:10px;letter-spacing:.1em}
+nav img{border-radius:50%}
+main{width:min(1080px,92%);margin:5vh auto}
+small{color:#ab2919;font-weight:800;letter-spacing:.13em}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.04em;line-height:1.06;margin:10px 0 24px}
+h1{font-size:clamp(40px,6vw,74px)}
+h2{font-size:32px}
+.grid{display:grid;grid-template-columns:1.08fr 1fr;gap:24px;align-items:start}
+article{background:#fffdf9;border:1px solid #e8ddca;border-radius:26px;box-shadow:0 12px 32px #51290609;padding:clamp(18px,3vw,36px);min-width:0;overflow-wrap:anywhere}
+p{color:#715e51}
+label{display:block;margin:13px 0;font-size:14px;font-weight:650}
+button,input,select,textarea,.cta{font:inherit;padding:12px;border-radius:12px;border:1px solid #ded4c6;color:inherit;background:white;width:100%;margin-top:5px}
+button,.cta{cursor:pointer;font-weight:750}
+.cta{display:block;text-align:center;background:#bc281a;color:white;border:0;padding:15px}
+.cta:hover{background:#9e1d11}
+button:disabled{opacity:.5}
+.more{display:inline-block;color:#ad2416;margin:18px 0}
+.line{gap:14px;padding:16px 0;border-bottom:1px solid #eee2d6}
+.line section{flex:1}
+.line i{width:68px;height:68px;background-size:300% 300%;border-radius:15px;flex-shrink:0}
+.line small{display:block;letter-spacing:0;color:#746053;margin-top:4px}
+.qty{border-radius:12px;background:#fce9da;color:#aa261b;font-weight:bold}
+.qty button{background:none;border:0;margin:0;padding:6px 10px;font-size:20px}
+footer{border-top:1px dashed #ccbfae;justify-content:space-between;font-size:20px;padding-top:18px;margin-top:16px}
+#connection{margin-top:-10px;font-size:14px}
+#connection.live{color:#186649}
+#connection.live:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#209368;margin-right:9px;animation:pulse 2s infinite}
+.live h2,.live p{text-align:center;margin:12px 0}
+#art{background:radial-gradient(ellipse,#ffeab1,#ffdbad);border-radius:18px;overflow:hidden}
+svg{display:block;margin:auto;width:100%;height:clamp(145px,24vh,235px)}
+ol{padding:0;list-style:none;max-width:330px;margin:24px auto 0}
+li{display:flex;align-items:center;gap:14px;position:relative;color:#86766b;font-weight:650;padding:7px 0}
+li:before{content:'';width:18px;height:18px;border-radius:50%;background:#eee5d9;box-shadow:0 0 0 4px #fffdf9;z-index:1}
+li+li:after{content:'';position:absolute;left:8px;bottom:50%;width:2px;height:38px;background:#eee5d9}
+li.done,li.current{color:#175f43}
+li.done:before,li.done:after,li.current:after{background:#259260}
+li.current{color:#b53416}
+li.current:before{background:#c5321c;animation:pulse 1.7s infinite}
+#receipt,#notes{white-space:pre-line}
+.float,.pan,.steam,.toss,.ride,.tick{transform-box:fill-box;transform-origin:center}
+.float{animation:bob 2s ease-in-out infinite}
+.pan{animation:flip 1.6s ease-in-out infinite}
+.toss{animation:toss 1.6s ease-in-out infinite}
+.steam{animation:rise 1.9s ease-out infinite}
+.ride{animation:ride 2s ease-in-out infinite}
+.tick{animation:pop .5s ease-out}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #d2a15d44}}
+@keyframes bob{50%{transform:translateY(-7px) rotate(-3deg)}}
+@keyframes rise{from{transform:translateY(12px);opacity:0}45%{opacity:1}to{transform:translate(5px,-24px);opacity:0}}
+@keyframes flip{30%,72%{transform:rotate(0)}45%{transform:translateY(-8px) rotate(-8deg)}}
+@keyframes toss{30%,77%{transform:translateY(0)}51%{transform:translate(8px,-47px) rotate(18deg)}}
+@keyframes ride{50%{transform:translate(14px,-3px)}}
+@keyframes pop{0%{transform:scale(.4)}75%{transform:scale(1.08)}}
+@media(max-width:800px){.grid{grid-template-columns:1fr;gap:16px}main{margin:24px auto}nav{gap:14px;font-size:13px}nav img{width:30px;height:30px}.line{gap:9px;font-size:14px}.line i{width:48px;height:48px}.qty button{padding:8px}.live h2{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}

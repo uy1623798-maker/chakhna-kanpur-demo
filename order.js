@@ -52,7 +52,8 @@ function portion(name,j){
  return name==='Chicken Lollipop' ? (j?'6 pcs':'3 pcs') : '';
 }
 const root=document.querySelector('#order'), get=s=>root.querySelector(s);
-const cart=new Map(), dialog=get('dialog'), form=get('form'), fields=form.elements;
+if(!root){window.chakhnaMenu={menu,item,photoStyle};return}
+const cart=new Map();
 const categories=['All','Veg','Non-Veg',...new Set(menuOrder.map(i=>menu[i][3])),'Chicken','Tandoori','Egg'];
 const requested=new URLSearchParams(location.search).get('category');
 let category=requested==='Chinese rice'?'Fried Rice':categories.includes(requested)?requested:'All';
@@ -212,6 +213,8 @@ function handleOrderClick(e){
  if(!b.matches('[data-less],[data-more]'))return;
  const i=b.dataset.more??b.dataset.less;
  const n=(cart.get(i)||0)+(b.hasAttribute('data-more')?1:-1);
+ const first=!cart.size&&n>0;
+ if(n>30)return;
  if(n>0)cart.set(i,n);else cart.delete(i);
  try{sessionStorage.setItem(basketKey,JSON.stringify([...cart]))}catch{}
  for(const area of [root,best,wallMenu]){
@@ -219,82 +222,18 @@ function handleOrderClick(e){
   if(cell)cell.innerHTML=step(i,area===best);
  }
  basket();
+ if(first)checkout();
 }
 root.addEventListener('click',handleOrderClick);
 if(best){
  best.addEventListener('click',handleOrderClick);
  best.querySelector('.best-foot button').onclick=()=>get('.review').click();
 }
-const info=get('.info'),send=get('.send')
-let placing=false
-const pay='Pay at pickup or on delivery. Delivery is subject to kitchen confirmation.'
-function delivery(){
- const enabled=fields.mode.selectedIndex===1
- fields.address.parentElement.hidden=!enabled
- fields.address.required=enabled
- fields.saved.parentElement.hidden=!enabled||fields.saved.options.length<2
+function checkout(){
+ const target=location.hostname.endsWith('.github.io')?'https://chakhna-kanpur.vercel.app/checkout.html#cart='+encodeURIComponent(JSON.stringify([...cart])):'checkout.html'
+ location.assign(target)
 }
-fields.mode.onchange=delivery
-fields.saved.onchange=()=>{fields.address.value=fields.saved.value}
-get('.review').onclick=async()=>{
- if(placing)return
- get('.summary').textContent=[...cart].map(([i,n])=>n+' × '+item(i).name+'   ₹'+item(i).price*n).join('\n')+'\nTotal   ₹'+total
- info.textContent='Checking account…'
- send.textContent='Place order · ₹'+total
- send.disabled=true
- dialog.showModal()
- if(location.hostname.endsWith('.github.io')){
-  const link=document.createElement('a')
-  link.href='https://chakhna-kanpur.vercel.app/menu.html'
-  link.textContent='Open the live ordering website ↗'
-  info.replaceChildren(link)
-  return
- }
- try{
-  const response=await fetch('/api/auth/profile',{cache:'no-store'})
-  if(response.status===401){
-   const link=document.createElement('a')
-   link.href='account.html?checkout=1'
-   link.textContent='Sign in to place this order →'
-   info.replaceChildren(link)
-   return
-  }
-  if(!response.ok)throw Error()
-  const p=await response.json()
-  fields.customer.value=p.name.slice(0,55)
-  fields.mobile.value=p.mobile
-  fields.saved.replaceChildren(new Option('Enter another address',''),...p.addresses.map(a=>new Option(a,a)))
-  fields.address.value=p.addresses[0]||''
-  fields.saved.value=fields.address.value
-  delivery()
-  info.textContent=pay
-  send.disabled=false
- }catch{info.textContent='Could not check your account. Reopen your cart to retry.'}
-}
-get('.dismiss').onclick=()=>{if(!placing)dialog.close()}
-dialog.addEventListener('cancel',e=>{if(placing)e.preventDefault()})
-form.onsubmit=async e=>{
- e.preventDefault()
- if(placing||send.disabled)return
- placing=send.disabled=true
- info.textContent='Sending to the kitchen…'
- try{
-  const data={contact:fields.customer.value,phone:fields.mobile.value,mode:fields.mode.selectedIndex?'Delivery':'Pickup',address:fields.address.required?fields.address.value:'',notes:fields.notes.value,lines:[...cart],total}
-  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(data))))).join('-')
-  const last=JSON.parse(sessionStorage.getItem('pending-order')||'null')
-  const id=last?.hash===hash?last.id:crypto.randomUUID()
-  sessionStorage.setItem('pending-order',JSON.stringify({hash,id}))
-  const response=await fetch('/api/auth/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,id})})
-  const result=await response.json()
-  if(!response.ok){info.textContent=result.message||'Please retry shortly.';return}
-  if(result.id!==id)throw Error()
-  cart.clear()
-  sessionStorage.removeItem(basketKey)
-  sessionStorage.removeItem('pending-order')
-  location.assign('account.html#orders')
- }catch{info.textContent='Could not confirm. Check My account before retrying.'}
- finally{placing=send.disabled=false}
-}
+get('.review').onclick=checkout
 const basketKey='chakhna-qr-menu-v2';
 function restoreBasket(){
  try{

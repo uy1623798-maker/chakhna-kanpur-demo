@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="logo.jpg"><link rel="stylesheet" href="purchase.css">
+<title>Checkout · Chakhna Kanpur</title><script defer src="order.js?v=14"></script><script defer src="checkout.js"></script></head>
+<body><nav><a href="./"><img src="logo.jpg" width="40" height="40" alt="">CHAKHNA</a><a href="menu.html">Menu</a><a href="account.html#orders">My orders</a></nav>
+<main><small>CHAKHNA / KANPUR</small><h1>Your cart</h1><div class="grid">
+<article><h2>Order summary</h2><div id="lines"></div><a class="more" href="menu.html#order">+ Add more dishes</a>
+<footer>Item total <b id="total"></b></footer></article>
+<article id="panel"><p id="checking">Checking your account…</p>
+<div id="login" hidden><h2>Sign in to order</h2><p>Your cart will be waiting when you return.</p><a class="cta" href="account.html?checkout=1">Sign in or create account →</a></div>
+<form hidden><h2>Pickup or delivery</h2><label>Your name<input name="customer" required maxlength="55" autocomplete="name"></label>
+<label>Mobile (+91)<input name="mobile" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" required maxlength="10" autocomplete="tel-national"></label>
+<label>Order type<select name="mode"><option>Pickup</option><option>Delivery request</option></select></label>
+<label hidden>Saved addresses<select name="saved"></select></label>
+<label hidden>Delivery address<textarea name="address" maxlength="250"></textarea></label>
+<label>Special instructions (optional)<input name="notes" maxlength="150"></label>
+
+<p class="info" role="status">Pay at pickup or on delivery. The kitchen will confirm delivery availability.</p><button class="send cta">Place order</button></form></article></div></main></body></html>
