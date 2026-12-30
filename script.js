@@ -176,6 +176,7 @@ skip.onclick=()=>travel(!inside);
 gate.onclick=promptBtn.onclick=()=>travel(gate.hidden?true:.48);
 tables.onclick=views.onclick=controls.onclick=e=>{if(e.target.hasAttribute('data-side'))turn(+e.target.dataset.side)};
 stage.onpointermove=e=>{
+ if(inside && Math.abs(angle)>.85 && e.target.closest('.wall:not(.center)'))return;
  if(!(inside||inKitchen||inDining)||e.pointerType!=='mouse'||e.clientY>innerHeight*.78||e.clientY<innerHeight*.12)return;
  const x=e.clientX/innerWidth-.5;
  turn(-Math.sign(x)*clamp((Math.abs(x)-.16)/.26));
@@ -183,7 +184,7 @@ stage.onpointermove=e=>{
 stage.ontouchstart=e=>start=e.touches[0];
 stage.ontouchend=e=>{const dx=e.changedTouches[0].clientX-start.clientX;if((inside||inKitchen||inDining)&&Math.abs(dx)>Math.max(40,Math.abs(e.changedTouches[0].clientY-start.clientY)))turn(Math.round(angle)+Math.sign(dx))};
 function visibleStage(){return stage.getBoundingClientRect().bottom>innerHeight/2}
-addEventListener('keydown',e=>{if(visibleStage()&&(inside||inKitchen||inDining)&&['ArrowLeft','ArrowRight'].includes(e.key))turn(Math.round(angle)+(e.key==='ArrowLeft'?1:-1))});
+addEventListener('keydown',e=>{if(!document.querySelector("dialog[open]")&&visibleStage()&&(inside||inKitchen||inDining)&&['ArrowLeft','ArrowRight'].includes(e.key))turn(Math.round(angle)+(e.key==='ArrowLeft'?1:-1))});
 addEventListener('scroll',render,{passive:true});addEventListener('resize',render);render();
 
 // Each wheel rolls through the same distance as its vehicle, including on resize.

@@ -250,3 +250,27 @@ button{background:none;border:none;color:inherit;font:inherit;letter-spacing:inh
  .plaque{display:grid;gap:4px;justify-content:center;text-align:center;font-size:clamp(10px,6cqw,15px);padding:5cqw 0}
  .plaque b{font-size:clamp(13px,9cqw,24px)}
 }
+button.plate-shot{cursor:pointer;text-align:left;color:inherit;border-radius:0;letter-spacing:normal;text-transform:none}
+.plate-shot .print{display:block}
+.plate-shot:is(:hover,:focus-visible){outline:2px solid #ffca77;outline-offset:3px;filter:brightness(1.13)}
+.plate-shot .plaque span:after{content:" ↗"}
+html:has(#wall-menu[open]){overflow:hidden}
+#wall-menu{margin:auto;width:min(94vw,500px);max-height:86dvh;border:1px solid #745133;border-radius:20px;padding:0;background:#fffaef;color:#271714;font:16px "DM Sans",sans-serif}
+#wall-menu[open]{display:flex;flex-direction:column}
+#wall-menu::backdrop{background:#0c0503c9}
+.wall-head,.wall-bottom,.wall-rate,#wall-menu .qty{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wall-head,.wall-bottom{padding:16px 20px;background:#211614;color:#fff4df}
+.wall-head small{font-weight:800;color:#ffcb76;letter-spacing:2px;font-size:11px}
+#wall-menu h2{font:800 30px Outfit,sans-serif;margin:2px 0 0}
+#wall-menu button{font:700 14px "DM Sans",sans-serif;letter-spacing:normal;text-transform:none;background:#9b1a1b;color:white;padding:10px 15px;border-radius:30px;border:0;cursor:pointer}
+#wall-menu .wall-close{padding:0;width:40px;height:40px;font-size:26px;background:#ffffff20}
+#wall-menu .wall-back{background:transparent;padding:8px 0}
+#wall-menu button:disabled{opacity:.65;cursor:default}
+.wall-items{overflow-y:auto;overscroll-behavior:contain;padding:0 18px}
+.wall-dish{display:grid;grid-template-columns:clamp(56px,18vw,90px) 1fr;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #e0cdbb}
+.wall-thumb{aspect-ratio:1;background-size:300% auto;border-radius:50%}
+.wall-dish small{color:#784336}
+#wall-menu h3{font:700 18px Outfit,sans-serif;margin:2px 0}
+.wall-rate{margin-top:6px;font-size:15px}
+#wall-menu .qty button{padding:0;width:36px;height:38px;font-size:18px}
+@media(max-width:400px){.wall-bottom,.wall-head{padding:12px}.wall-items{padding:0 12px}#wall-menu button{font-size:13px;padding:10px}.wall-rate{font-size:13px}}

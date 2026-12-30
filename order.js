@@ -50,11 +50,11 @@ const cart=new Map(), dialog=get('dialog'), form=get('form'), fields=form.elemen
 const categories=['All','Veg','Non-Veg',...new Set(menu.map(d=>d[3])),'Chicken','Tandoori','Egg'];
 const requested=new URLSearchParams(location.search).get('category');
 let category=categories.includes(requested)?requested:'All';
-function matchesCategory([name,,diet,group]){
- if(category==='Tandoori')return /Tikka|Tandoori|Tandori/.test(name);
- if(category==='Chakhna Special'&&name==='Chicken Fry')return true;
- if(category==='Chicken'||category==='Egg')return name.includes(category)||(category==='Chicken'&&name==='Lemon Pepper Dry');
- return category==='All'||diet===category||group===category;
+function matchesCategory([name,,diet,group],categoryFilter=category){
+ if(categoryFilter==='Tandoori')return /Tikka|Tandoori|Tandori/.test(name);
+ if(categoryFilter==='Chakhna Special'&&name==='Chicken Fry')return true;
+ if(categoryFilter==='Chicken'||categoryFilter==='Egg')return name.includes(categoryFilter)||(categoryFilter==='Chicken'&&name==='Lemon Pepper Dry');
+ return categoryFilter==='All'||diet===categoryFilter||group===categoryFilter;
 }
 // The printed menu lists two rates for some dishes without naming the portions.
 function item(key){
@@ -68,6 +68,31 @@ function step(key,featured=false){
  return cart.has(key)
   ? `<div class="qty"><button data-less="${key}" aria-label="Remove one ${name}">−</button>${cart.get(key)}<button data-more="${key}" aria-label="Add one ${name}">+</button></div>`
   : `<button class="add" data-more="${key}" aria-label="Add ${name}">${featured?'+ Add to Cart':'Add +'}</button>`;
+}
+const wallMenu=document.querySelector('#wall-menu');
+if(wallMenu){
+ const items=wallMenu.querySelector('.wall-items');
+ document.querySelectorAll('.plate-shot[data-group]').forEach(frame=>{
+  frame.onclick=()=>{
+   wallMenu.querySelector('h2').textContent=frame.querySelector('b').textContent;
+   items.innerHTML=menu.map(([name,prices,diet],i)=>{
+    if(!matchesCategory(menu[i],frame.dataset.group))return '';
+    const rates=prices.map((price,j)=>{
+     const key=i+'-'+j;
+     return `<div class="wall-rate"><strong>₹${price} ${portion(name,j)}</strong><div data-key="${key}">${step(key)}</div></div>`;
+    }).join('');
+    return `<div class="wall-dish"><span class="wall-thumb" style="${photoStyle(i)}"></span><div><small>${diet}${name==='Chicken Tikka'?' · Boneless, 8 pcs':''}</small><h3>${name}</h3>${rates}</div></div>`;
+   }).join('');
+   wallMenu.showModal();
+   items.scrollTop=0;
+  };
+ });
+ wallMenu.addEventListener('click',handleOrderClick);
+ wallMenu.querySelector('.wall-close').onclick=wallMenu.querySelector('.wall-back').onclick=()=>wallMenu.close();
+ wallMenu.querySelector('.wall-review').onclick=()=>{
+  wallMenu.close();
+  get('.review').click();
+ };
 }
 function renderBest(){
  if(!best)return;
@@ -122,6 +147,11 @@ function basket(){
   review.hidden=!count;
   review.textContent='Review cart · ₹'+total+' →';
  }
+ if(wallMenu){
+  const review=wallMenu.querySelector('.wall-review');
+  review.disabled=!count;
+  review.textContent=count?'Review cart · ₹'+total:'Cart empty';
+ }
  get('.review').disabled=!count;
  get('.review').textContent=count?'Review order · ₹'+total+' →':'Review order →';
 }
@@ -137,7 +167,7 @@ function handleOrderClick(e){
  const n=(cart.get(i)||0)+(b.hasAttribute('data-more')?1:-1);
  if(n>0)cart.set(i,n);else cart.delete(i);
  try{sessionStorage.setItem(basketKey,JSON.stringify([...cart]))}catch{}
- for(const area of [root,best]){
+ for(const area of [root,best,wallMenu]){
   const cell=area?.querySelector('[data-key="'+i+'"]');
   if(cell)cell.innerHTML=step(i,area===best);
  }
