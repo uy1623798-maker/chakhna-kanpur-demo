@@ -18,3 +18,17 @@ button:hover,div a:hover{filter:brightness(.85);text-decoration:underline}
 button:disabled{opacity:.6}
 aside a{color:white;font-weight:bold}
 @media(max-width:720px){main{display:block}aside{padding:20px;background-position:center 45%}strong{display:none}section{min-height:0}}
+main>section{min-width:0}
+main:has(#details:not([hidden])){align-self:start}
+main:has(#details:not([hidden])) aside{position:sticky;top:0;max-height:100svh}
+#logout{width:auto;padding:0;margin:0 0 22px;text-decoration:underline}
+h1,h2,#orders{overflow-wrap:anywhere}
+h2{font: bold 26px Georgia;margin:28px 0 10px}
+#addresses section{min-height:0;padding:0;border-bottom:1px solid #decebc}
+#addresses label{margin-bottom:0}
+textarea{width:100%;border:1px solid #cebeac;border-radius:14px;padding:14px;resize:vertical;font:400 16px system-ui;margin-top:6px}
+#addresses button{width:auto;margin-left:auto;padding:6px 0}
+#orders{white-space:pre-line;padding:16px;background:#f4ead8;border-radius:14px;margin:12px 0 24px}
+#orders p{margin:8px 0}
+output{display:block;color:#743322;margin-top:8px}
+@media(max-width:720px){main:has(#details:not([hidden])) aside{position:static}}

@@ -34,6 +34,26 @@ export function buildApp(db, auth, origin) {
     })
     res.json({customer:session?.expiresAt>new Date()?session.customer:null})
   })
+  const details=z.object({
+    name:z.string().trim().min(1).max(80),
+    mobile:z.string().trim().regex(/^(?:[6-9][0-9]{9})?$/),
+    addresses:z.array(z.string().trim().min(5).max(250)).max(5)
+  }).strict()
+  api.all('/profile',async(req,res)=>{
+    if(!['POST','GET'].includes(req.method))return res.sendStatus(405)
+    const session=res.locals.digest && await db.customerSession.findUnique({
+      where:{digest:res.locals.digest},select:{customerId:true,expiresAt:true}
+    })
+    if(!session || session.expiresAt<=new Date())return res.status(401).json({message:'Please sign in again.'})
+    const where={id:session.customerId}
+    const select={name:true,mobile:true,addresses:true,orders:{
+      orderBy:{createdAt:'desc'},take:50,select:{id:true,createdAt:true,summary:true,status:true,totalPaise:true}
+    }}
+    if(req.method==='GET')return res.json(await db.customer.findUniqueOrThrow({where,select}))
+    const data=details.safeParse(req.body)
+    if(!data.success)return res.status(400).json({message:'Check your name, 10-digit Indian mobile number and delivery addresses.'})
+    res.json(await db.customer.update({where,data:data.data,select}))
+  })
   api.post('/logout',async(req,res)=>{
     if(res.locals.digest) await db.customerSession.deleteMany({where:{digest:res.locals.digest}})
     res.clearCookie(key,cookie).sendStatus(204)
@@ -61,7 +81,7 @@ export function buildApp(db, auth, origin) {
     const expiresAt=new Date(Math.min(Date.now()+3600000,data.session.expires_at*1000))
     const customer=await db.$transaction(async tx=>{
       await tx.customerSession.deleteMany({where:{OR:[{expiresAt:{lte:new Date()}},...(res.locals.digest?[{digest:res.locals.digest}]:[])]}})
-      const saved=await tx.customer.upsert({where:{id:user.id},create:{id:user.id,...fields},update:fields,select:profile})
+      const saved=await tx.customer.upsert({where:{id:user.id},create:{id:user.id,...fields},update:{email:fields.email},select:profile})
       await tx.customerSession.create({data:{digest:digest(token),customerId:user.id,expiresAt}})
       return saved
     })

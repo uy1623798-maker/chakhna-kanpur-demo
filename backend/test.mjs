@@ -11,6 +11,7 @@ import {buildApp} from './app.mjs'
 test('customer lifecycle via Prisma and local PostgreSQL with simulated Supabase Auth',async t=>{
   const pg=new PGlite()
   await pg.exec(await readFile('prisma/migrations/202612300001_customer/migration.sql','utf8'))
+  await pg.exec(await readFile('prisma/migrations/202612300002_profile/migration.sql','utf8'))
   const socket=new PGLiteSocketServer({db:pg,host:'127.0.0.1',port:55438})
   await socket.start()
   const db=new PrismaClient({adapter:new PrismaPg({connectionString:'postgresql://postgres@127.0.0.1:55438/postgres',max:1})})
@@ -33,7 +34,13 @@ test('customer lifecycle via Prisma and local PostgreSQL with simulated Supabase
   const res=await post('login',{email,password}).expect(200,profile)
   assert.match(res.headers['set-cookie'][0],/HttpOnly/)
   await agent.get('/api/auth/me').expect(200,profile)
+  const changes={name:'Updated',mobile:'9876543210',addresses:['Home, Kanpur 208026']}
+  await request(app).get('/api/auth/profile').expect(401)
+  await post('profile',{...changes,customerId:'other'}).expect(400)
+  await post('profile',changes).expect(200,{...changes,orders:[]})
+  await agent.get('/api/auth/profile').expect(200,{...changes,orders:[]})
   await post('logout',{}).expect(204)
+  await agent.get('/api/auth/profile').expect(401)
   await agent.get('/api/auth/me').expect(200,{customer:null})
   assert.equal(await db.customerSession.count(),0)
   if(process.env.UI_TEST){
@@ -49,7 +56,7 @@ test('customer lifecycle via Prisma and local PostgreSQL with simulated Supabase
     await page.fill('[name=email]',email)
     await page.fill('[name=password]',password)
     await page.click('form button:first-of-type')
-    await page.waitForSelector('text=Welcome, Tester')
+    await page.waitForSelector('text=Welcome, Updated')
     assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
     await page.click('text=Sign out')
     await page.waitForSelector('form')

@@ -24,7 +24,23 @@
       <button>Sign in</button>
       <button type="button" class="secondary">Create an account</button>
     </form>
-    <div hidden><a href="menu.html">Explore the menu →</a><button class="secondary">Sign out</button></div>
+    <div hidden>
+      <button class="secondary" id="logout">Sign out</button>
+      <form id="details" hidden>
+        <h2>Personal details</h2>
+        <label>Full name<input name="fullName" maxlength="80" required autocomplete="name"></label>
+        <label>Mobile number (+91)<input type="tel" name="mobile" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number"></label>
+        <h2>Delivery addresses</h2>
+        <small>Save up to five addresses. Include your locality and PIN code.</small>
+        <article id="addresses"></article>
+        <button type="button" class="secondary" id="add">+ Add address</button>
+        <button>Save changes</button>
+        <output role="status"></output>
+        <h2>Order history</h2>
+        <article id="orders"></article>
+      </form>
+      <a href="menu.html">Explore the menu →</a>
+    </div>
   </section>
 </main>
 </body>
