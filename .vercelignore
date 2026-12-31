@@ -4,3 +4,5 @@ dist
 .git
 .env*
 supabase/
+
+pos-src/node_modules

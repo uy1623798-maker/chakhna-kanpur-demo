@@ -1,0 +1,13 @@
+{
+  "name": "chakhna-pos-ui",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "devDependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide": "1.95.0",
+    "esbuild": "0.28.2"
+  }
+}

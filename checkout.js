@@ -75,6 +75,32 @@ function delivery(){
 }
 fields.mode.onchange=delivery
 fields.saved.onchange=()=>{fields.address.value=fields.saved.value}
+const offline=document.querySelector('#offline'),chat=document.querySelector('#chatOutlet')
+const handoff=document.querySelector('#handoff')
+let redirectTimer
+function stopRedirect(){
+ clearTimeout(redirectTimer)
+ handoff.textContent='Send the draft in WhatsApp or call the restaurant.'
+}
+function offerContact(data){
+ const dishes=data.lines.map(([key,n])=>{
+  const dish=item(key)
+  return n+' × '+dish.name+' — ₹'+n*dish.price
+ })
+ const message=['Hi Chakhna! Can you confirm this '+data.mode.toLowerCase()+' order?',...dishes,'Item total: ₹'+data.total].join('\n')
+ chat.href='https://wa.me/919470049202?text='+encodeURIComponent(message)
+ info.textContent='Kitchen offline. No order placed. Your cart is saved.'
+ offline.showModal()
+ handoff.textContent='Opening WhatsApp in 3 seconds. You’ll review the draft before sending.'
+ redirectTimer=setTimeout(()=>{
+  stopRedirect()
+  if(offline.open&&!document.hidden)chat.click()
+ },3000)
+}
+document.querySelector('#callOutlet').onclick=chat.onclick=stopRedirect
+document.querySelector('#stay').onclick=()=>{stopRedirect();offline.close()}
+offline.onclose=stopRedirect
+window.addEventListener('pagehide',stopRedirect)
 form.onsubmit=async e=>{
  e.preventDefault()
  if(placing||send.disabled)return
@@ -89,6 +115,7 @@ form.onsubmit=async e=>{
   const response=await fetch('/api/auth/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,id})})
   const result=await response.json()
   if(response.status===401){signIn();return}
+  if(response.status===503&&result.code==='KITCHEN_OFFLINE'){offerContact(data);return}
   if(!response.ok){info.textContent=result.message||'Please retry shortly.';return}
   if(result.id!==id)throw Error()
   cart.clear()
@@ -100,4 +127,4 @@ form.onsubmit=async e=>{
 }
 
 init()
-window.onpageshow=e=>{if(e.persisted)location.reload()}
+window.onpageshow=e=>{if(e.persisted&&!offline.open)location.reload()}

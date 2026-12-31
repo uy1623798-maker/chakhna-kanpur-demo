@@ -5,6 +5,7 @@ datasource db {
   provider = "postgresql"
 }
 model Customer {
+  customerNumber Int @unique @default(autoincrement())
   id String @id @db.Uuid
   email String?
   username String? @unique
@@ -50,4 +51,11 @@ model KitchenDesk {
   seen DateTime
 }
 
+
+
+model PosOutlet {
+  id Int @id
+  version Int
+  body Json
+}
 

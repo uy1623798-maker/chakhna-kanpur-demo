@@ -15,6 +15,8 @@ test('customer lifecycle via Prisma and local PostgreSQL with simulated Supabase
   await pg.exec(await readFile('prisma/migrations/202612300003_kitchen/migration.sql','utf8'))
   await pg.exec(await readFile('prisma/migrations/202612300004_google/migration.sql','utf8'))
   await pg.exec(await readFile('prisma/migrations/202612300005_username/migration.sql','utf8'))
+  await pg.exec(await readFile('prisma/migrations/202612300006_pos/migration.sql','utf8'))
+  await pg.exec(await readFile('prisma/migrations/202612310001_customer_number/migration.sql','utf8'))
   const socket=new PGLiteSocketServer({db:pg,host:'127.0.0.1',port:55438})
   await socket.start()
   const db=new PrismaClient({adapter:new PrismaPg({connectionString:'postgresql://postgres@127.0.0.1:55438/postgres',max:1})})
@@ -66,7 +68,7 @@ test('customer lifecycle via Prisma and local PostgreSQL with simulated Supabase
   const desk=body=>post('desk',body).set('Authorization','Bearer '+token)
   const order={id:crypto.randomUUID(),mode:'Pickup',contact:'Test',phone:'9000000000',address:'',notes:'',lines:[['0-0',2]],total:78}
   await post('desk',{}).expect(401)
-  await post('checkout',order).expect(503)
+  await post('checkout',order).expect(503).expect(r=>assert.equal(r.body.code,'KITCHEN_OFFLINE'))
   await desk({online:true}).expect(200)
   await post('checkout',{...order,total:1}).expect(400)
   await post('checkout',order).expect(201)
@@ -76,10 +78,19 @@ test('customer lifecycle via Prisma and local PostgreSQL with simulated Supabase
   await agent.get('/api/auth/ticket?id='+order.id).expect(200)
   assert.equal((await desk({})).body.length,1)
   await desk({id:order.id,previous:'Received',status:'Ready'}).expect(400)
+  await db.posOutlet.create({data:{id:1,version:1,body:{version:1,orders:[],moves:[],stock:[{name:'Soup base',qty:3}],products:[{name:'Lemon Coriander Soup',recipe:[0.25]}]}}})
   let previous='Received'
   for(const status of ['Accepted','Preparing','Ready','Completed']){
     await desk({id:order.id,previous,status}).expect(200)
     assert.equal((await agent.get('/api/auth/history')).body[0].status,status)
+    if(status==='Ready'){
+      await desk({id:order.id,previous,status}).expect(409)
+      const outlet=await db.posOutlet.findUnique({where:{id:1}})
+      assert.equal(outlet.version,2)
+      assert.equal(outlet.body.stock[0].qty,2.5)
+      assert.equal(outlet.body.moves.length,1)
+      assert.equal(outlet.body.moves[0].orderId,order.id)
+    }
     previous=status
   }
   assert.equal((await desk({})).body.length,0)

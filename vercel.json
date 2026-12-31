@@ -1,8 +1,23 @@
 {
-  "installCommand":"npm ci --include=dev --prefix backend",
-  "buildCommand":"node backend/build.mjs",
-  "outputDirectory":"dist",
-  "regions":["hnd1"],"functions":{"api/index.mjs":{"includeFiles":"backend/supabase-ca.crt"}},
-  "rewrites":[{"source":"/api/auth/:action","destination":"/api"}]
+  "installCommand": "npm ci --include=dev --prefix backend && npm ci --include=dev --prefix pos-src",
+  "buildCommand": "node pos-src/build.cjs && node backend/build.mjs",
+  "outputDirectory": "dist",
+  "regions": [
+    "hnd1"
+  ],
+  "functions": {
+    "api/index.mjs": {
+      "includeFiles": "backend/supabase-ca.crt"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/auth/:action",
+      "destination": "/api"
+    },
+    {
+      "source": "/api/pos/:action",
+      "destination": "/api"
+    }
+  ]
 }
-

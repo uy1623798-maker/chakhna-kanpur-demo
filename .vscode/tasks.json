@@ -1,0 +1,54 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build POS and website",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Compile POS",
+        "Package site"
+      ],
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Test backend",
+      "type": "shell",
+      "command": "npm test",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Start local server",
+      "type": "shell",
+      "command": "npm start",
+      "options": {
+        "cwd": "${workspaceFolder}/backend"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Compile POS",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "pos-src/build.cjs"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Package site",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "backend/build.mjs"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

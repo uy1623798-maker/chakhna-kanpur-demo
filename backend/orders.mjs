@@ -1,3 +1,4 @@
+import {advanceTicket} from './ticket-stock.mjs'
 import {z} from 'zod'
 import {createHash,timingSafeEqual} from 'node:crypto'
 import {rateLimit} from 'express-rate-limit'
@@ -53,7 +54,7 @@ export function connectOrders(api,db){
   const existing=await db.customerOrder.findUnique({where,select:visible})
   if(existing)return res.json(existing)
   const desk=await db.kitchenDesk.findUnique({where:{id:1}})
-  if(!desk||Date.now()-desk.seen.getTime()>maxAge)return bad(res,'The kitchen is offline. Your cart is saved. Try again when the outlet is open.',503)
+  if(!desk||Date.now()-desk.seen.getTime()>maxAge)return res.status(503).json({code:'KITCHEN_OFFLINE',message:'The kitchen is offline. Your cart is saved.'})
   const summary=items.map(x=>x.qty+' × '+x.name).join('\n')
   try{
    const result=await db.customerOrder.create({data:{id,customerId,items,mode,contact,phone,address:mode==='Delivery'?address:'',notes,summary,totalPaise:sum*100,status:'Received'},select:visible})
@@ -76,7 +77,7 @@ export function connectOrders(api,db){
    if(!order||order.status!==previous)return bad(res,'Ticket changed. Refreshing…',409)
    const next={Received:['Accepted','Declined'],Accepted:['Preparing','Cancelled'],Preparing:['Ready','Cancelled'],Ready:[order.mode==='Delivery'?'Out for delivery':'Completed'],'Out for delivery':['Completed']}
    if(!next[previous].includes(status))return bad(res,'Invalid status change.')
-   const result=await db.customerOrder.updateMany({where:{id,status:previous},data:{status}})
+   const result=await advanceTicket(db,id,previous,status)
    if(!result.count)return bad(res,'Ticket changed. Refreshing…',409)
   }
   const orders=await db.customerOrder.findMany({where:{status:{in:active}},orderBy:{createdAt:'asc'},take:100})
@@ -85,6 +86,15 @@ export function connectOrders(api,db){
    await db.kitchenDesk.upsert({where:{id:1},create:{id:1,seen},update:{seen}})
   }
   if(req.body?.close===true)await db.kitchenDesk.deleteMany({where:{id:1}})
+  if(req.body?.includeCounter===true){
+   const outlet=await db.posOutlet.findUnique({where:{id:1},select:{body:true}})
+   const counter=(outlet?.body.orders||[]).filter(o=>o.stage<4).reverse().map(o=>({
+    counter:true,id:String(o.id),time:o.time,status:['New','Accepted','Preparing','Ready'][o.stage],
+    summary:o.items.map(x=>x.qty+' × '+(x.title||outlet.body.products[x.i]?.name||'Item')+' · '+(x.mode||'Pack')).join('\n'),
+    notes:[o.taste,o.notes].filter(Boolean).join(' · ')
+   }))
+   return res.json([...counter,...orders])
+  }
   res.json(orders)
  })
 }

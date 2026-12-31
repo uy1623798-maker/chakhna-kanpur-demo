@@ -1,0 +1,6 @@
+CREATE TABLE public."PosOutlet" (
+  id INTEGER NOT NULL PRIMARY KEY,
+  version INTEGER NOT NULL,
+  body JSONB NOT NULL
+);
+ALTER TABLE public."PosOutlet" ENABLE ROW LEVEL SECURITY;

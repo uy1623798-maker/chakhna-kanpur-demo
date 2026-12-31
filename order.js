@@ -52,7 +52,7 @@ function portion(name,j){
  return name==='Chicken Lollipop' ? (j?'6 pcs':'3 pcs') : '';
 }
 const root=document.querySelector('#order'), get=s=>root.querySelector(s);
-if(!root){window.chakhnaMenu={menu,item,photoStyle};return}
+if(!root&&!document.querySelector("#wall-menu")){window.chakhnaMenu={menu,item,photoStyle};return}
 const cart=new Map();
 const categories=['All','Veg','Non-Veg',...new Set(menuOrder.map(i=>menu[i][3])),'Chicken','Tandoori','Egg'];
 const requested=new URLSearchParams(location.search).get('category');
@@ -106,7 +106,7 @@ if(wallMenu){
  wallMenu.querySelector('.wall-close').onclick=wallMenu.querySelector('.wall-back').onclick=()=>wallMenu.close();
  wallMenu.querySelector('.wall-review').onclick=()=>{
   wallMenu.close();
-  get('.review').click();
+  checkout();
  };
 }
 function renderBest(){
@@ -131,30 +131,44 @@ const dishImages=new IntersectionObserver(entries=>{
   dishImages.unobserve(entry.target);
  }
 },{rootMargin:'500px'});
-let limit=Infinity;
-const sort=get('.sort');
-const budgets=get('.budgets');
-budgets.innerHTML=[99,149,199].map((price,n)=>{
- const count=menu.filter(([,prices])=>prices.some(p=>p<price)).length;
- return `<button type="button" data-limit="${price}" aria-pressed="false"><span>Under</span><b>₹${price}</b><em>${count} dishes</em><i aria-hidden="true" style="${photoStyle([3,14,16][n])}"></i></button>`;
+const ranges=[
+ {label:'Up to ₹99',min:0,max:99,photo:3},
+ {label:'₹100–₹199',min:100,max:199,photo:16},
+ {label:'₹200–₹298',min:200,max:298,photo:14},
+ {label:'₹299+',min:299,max:Infinity,photo:18}
+];
+let range=null;
+const inRange=(price,r=range)=>!r||(price>=r.min&&price<=r.max);
+const sort=root&&get('.sort');
+const budgets=root&&get('.budgets');
+if(root){
+budgets.innerHTML=ranges.map((r,n)=>{
+ const count=menu.filter(([,prices])=>prices.some(p=>inRange(p,r))).length;
+ return `<button type="button" data-range="${n}" aria-pressed="false"><b>${r.label}</b><em>${count} ${count===1?"dish":"dishes"}</em><i aria-hidden="true" style="${photoStyle(r.photo)}"></i></button>`;
 }).join('');
 new IntersectionObserver(([entry],observer)=>{
  if(entry.isIntersecting){budgets.classList.add('loaded');observer.disconnect()}
 },{rootMargin:'500px'}).observe(budgets);
+if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+ new IntersectionObserver(([entry],observer)=>{
+  if(entry.isIntersecting){budgets.classList.add('arrived');observer.disconnect()}
+ },{threshold:.1}).observe(budgets);
+}
+}
 function list(){
  dishImages.disconnect();
  const term=get('input').value.trim().toLowerCase();
- const startingPrice=i=>Math.min(...menu[i][1]);
- const ids=dishIds(category).filter(i=>startingPrice(i)<limit&&menu[i][0].toLowerCase().includes(term));
+ const startingPrice=i=>Math.min(...menu[i][1].filter(p=>inRange(p)));
+ const ids=dishIds(category).filter(i=>Number.isFinite(startingPrice(i))&&menu[i][0].toLowerCase().includes(term));
  if(sort.value!=='menu')ids.sort((a,b)=>(startingPrice(a)-startingPrice(b))*(sort.value==='low'?1:-1));
- for(const b of budgets.children)b.setAttribute('aria-pressed',Number(b.dataset.limit)===limit);
+ for(const b of budgets.children)b.setAttribute('aria-pressed',ranges[b.dataset.range]===range);
  for(const b of get('.filters').children)b.setAttribute('aria-pressed',b.textContent===category);
- get('.found').textContent=ids.length?ids.length+(ids.length===1?' dish':' dishes')+' · '+category+(limit===Infinity?'':' · Under ₹'+limit):'No dishes match these filters.';
+ get('.found').textContent=ids.length?ids.length+(ids.length===1?' dish':' dishes')+' · '+category+(range?' · '+range.label:''):'No dishes match these filters.';
  get('.choices').innerHTML=ids.map(i=>{
  const [name,prices,diet,group]=menu[i];
  const photo=`<div class="dish-photo" aria-hidden="true"><span style="${photoStyle(i)}"></span></div>`;
  const options=prices.map((price,j)=>{
-  if(price>=limit)return '';
+  if(!inRange(price))return '';
   const key=i+'-'+j;
   return `<div class="rate"><strong>₹${price} ${portion(name,j)}</strong><div data-key="${key}">${step(key)}</div></div>`;
  }).join('');
@@ -163,26 +177,27 @@ function list(){
  if(!ids.length)get('.choices').innerHTML='<button class="reset empty-reset">Show all dishes</button>';
  root.querySelectorAll('.dish-photo').forEach(photo=>dishImages.observe(photo));
 }
-get('.filters').innerHTML=categories.map(c=>'<button aria-pressed="'+(c===category)+'">'+c+'</button>').join('');
-get('input').oninput=list;
-sort.onchange=list;
-const bag=get('.basket'),toggle=get('.cart-toggle');
+if(root)get('.filters').innerHTML=categories.map(c=>'<button aria-pressed="'+(c===category)+'">'+c+'</button>').join('');
+if(root)get('input').oninput=list;
+if(root)sort.onchange=list;
+const bag=root&&get('.basket'),toggle=root&&get('.cart-toggle');
 function expandCart(open){
  bag.classList.toggle('expanded',open);
  toggle.setAttribute('aria-expanded',String(open));
  toggle.textContent=(open?'Hide cart':'View cart')+' · '+get('.subtotal').textContent;
 }
-toggle.onclick=()=>expandCart(!bag.classList.contains('expanded'));
+if(root)toggle.onclick=()=>expandCart(!bag.classList.contains('expanded'));
 let total=0;
 function basket(){
  total=0;let count=0;
- get('.lines').innerHTML=[...cart].map(([i,n])=>{
+ const lines=[...cart].map(([i,n])=>{
   const {name,price}=item(i);total+=n*price;count+=n;
   return '<div class="row"><div>'+name+'<br>₹'+price*n+'</div>'+step(i)+'</div>';
  }).join('')||'<p>Add dishes to start your order.</p>';
+ if(root){get('.lines').innerHTML=lines;
  get('.subtotal').textContent=count+(count===1?' item':' items')+' · ₹'+total;
  bag.dataset.empty=String(!count);
- expandCart(count>0&&bag.classList.contains('expanded'));
+ expandCart(count>0&&bag.classList.contains('expanded'));}
  if(best){
   const review=best.querySelector('.best-foot button');
   review.hidden=!count;
@@ -193,18 +208,19 @@ function basket(){
   review.disabled=!count;
   review.textContent=count?'Review cart · ₹'+total:'Cart empty';
  }
+ if(!root)return;
  get('.review').disabled=!count;
  get('.review').textContent=count?'Review order · ₹'+total+' →':'Review order →';
 }
 function handleOrderClick(e){
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.limit){
-  const value=Number(b.dataset.limit);
-  limit=limit===value?Infinity:value;
+ if(b.dataset.range!==undefined){
+  const value=ranges[b.dataset.range];
+  range=range===value?null:value;
   list();return;
  }
  if(b.matches('.reset')){
-  limit=Infinity;category='All';sort.value='menu';get('input').value='';list();return;
+  range=null;category='All';sort.value='menu';get('input').value='';list();return;
  }
  if(b.closest('.filters')){
   category=b.textContent;
@@ -224,7 +240,7 @@ function handleOrderClick(e){
  basket();
  if(first)checkout();
 }
-root.addEventListener('click',handleOrderClick);
+root?.addEventListener('click',handleOrderClick);
 if(best){
  best.addEventListener('click',handleOrderClick);
  best.querySelector('.best-foot button').onclick=()=>get('.review').click();
@@ -233,7 +249,7 @@ function checkout(){
  const target=location.hostname.endsWith('.github.io')?'https://chakhna-kanpur.vercel.app/checkout.html#cart='+encodeURIComponent(JSON.stringify([...cart])):'checkout.html'
  location.assign(target)
 }
-get('.review').onclick=checkout
+if(root)get('.review').onclick=checkout
 const basketKey='chakhna-qr-menu-v2';
 function restoreBasket(){
  try{
@@ -243,9 +259,9 @@ function restoreBasket(){
    if(/^\d+-\d+$/.test(key)&&Number.isSafeInteger(count)&&count>0&&item(key).price)cart.set(key,count);
   }
  }catch{cart.clear()}
- renderBest();list();basket();
+ renderBest();if(root)list();basket();
 }
 restoreBasket();
-if(location.search.includes('checkout=1')&&cart.size)get('.review').click()
+if(location.search.includes('checkout=1')&&cart.size)checkout()
 window.addEventListener('pageshow',event=>{if(event.persisted)restoreBasket()});
 })();

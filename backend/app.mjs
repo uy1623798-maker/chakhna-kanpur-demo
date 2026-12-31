@@ -9,6 +9,7 @@ async function verifyGoogle(idToken){
   return (await google.verifyIdToken({idToken,audience})).getPayload()
 }
 import {connectOrders} from './orders.mjs'
+import {connectPos} from './pos.mjs'
 import express from 'express'
 import helmet from 'helmet'
 import {rateLimit} from 'express-rate-limit'
@@ -34,6 +35,9 @@ export function buildApp(db, auth, origin, verify=verifyGoogle) {
   const cookie = {httpOnly:true,secure,sameSite:'lax',path:'/'}
   const api = express.Router()
   app.disable('x-powered-by')
+  const posApi=express.Router()
+  connectPos(posApi,db,origin)
+  app.use('/api/pos',helmet(),express.json({limit:'4mb'}),posApi)
   app.use('/api/auth',api)
   api.use(helmet(), (req,res,next)=>{
     res.set('Cache-Control','no-store')
@@ -43,6 +47,7 @@ export function buildApp(db, auth, origin, verify=verifyGoogle) {
     next()
   }, express.json({limit:'4kb'}))
   connectOrders(api,db)
+
   api.get('/me',async(req,res)=>{
     const session = res.locals.digest && await db.customerSession.findUnique({
       where:{digest:res.locals.digest},include:{customer:{select:profile}}
@@ -153,8 +158,8 @@ export function buildApp(db, auth, origin, verify=verifyGoogle) {
     res.cookie(key,token,{...cookie,expires:expiresAt}).json({customer})
   })
   api.use((err,req,res,next)=>res.sendStatus(err.type==='entity.parse.failed'?400:503))
+  app.use('/pos',express.static(fileURLToPath(new URL('../pos-public/',import.meta.url))))
   const files=express.static(fileURLToPath(new URL('../',import.meta.url)))
   app.use((req,res,next)=>req.path==='/' || /^\/[\w.-]+\.(?:html|css|js|webp|jpg|png|mp4|svg|ico|woff2|xml|txt)$/.test(req.path)?files(req,res,next):next())
   return app
 }
-

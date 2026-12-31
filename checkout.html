@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<script>if(location.hostname==='uy1623798-maker.github.io')location.replace('https://chakhna-kanpur.vercel.app/checkout.html'+location.search+location.hash)</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="logo.jpg"><link rel="stylesheet" href="purchase.css">
-<title>Checkout · Chakhna Kanpur</title><script defer src="order.js?v=14"></script><script defer src="checkout.js"></script></head>
+<script>if(location.hostname==='uy1623798-maker.github.io')location.replace('https://chakhna-kanpur.vercel.app/checkout.html'+location.search+location.hash)</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="logo.jpg"><link rel="stylesheet" href="purchase.css?v=contact1">
+<title>Checkout · Chakhna Kanpur</title><script defer src="order.js?v=16"></script><script defer src="checkout.js?v=contact1"></script></head>
 <body><nav><a href="./"><img src="logo.jpg" width="40" height="40" alt="">CHAKHNA</a><a href="menu.html">Menu</a><a href="account.html#orders">My orders</a></nav>
 <main><small>CHAKHNA / KANPUR</small><h1>Your cart</h1><div class="grid">
 <article><h2>Order summary</h2><div id="lines"></div><a class="more" href="menu.html#order">+ Add more dishes</a>
@@ -14,4 +14,12 @@
 <label hidden>Delivery address<textarea name="address" maxlength="250"></textarea></label>
 <label>Special instructions (optional)<input name="notes" maxlength="150"></label>
 
-<p class="info" role="status">Pay at pickup or on delivery. The kitchen will confirm delivery availability.</p><button class="send cta">Place order</button></form></article></div></main></body></html>
+<p class="info" role="status">Pay at pickup or on delivery. The kitchen will confirm delivery availability.</p><button class="send cta">Place order</button></form></article></div></main>
+<dialog id="offline" aria-labelledby="offline-title">
+<small>CHAKHNA / KANPUR</small><h2 id="offline-title">Kitchen offline</h2>
+<p>Your order hasn’t been placed. Your cart is saved. Ask the restaurant to confirm availability.</p>
+<a id="callOutlet" class="cta" href="tel:+919470049202" autofocus>Call +91 94700 49202</a>
+<a id="chatOutlet" class="cta" rel="noreferrer">Open WhatsApp</a>
+<p id="handoff" role="status"></p>
+<button type="button" id="stay">Stay at checkout</button>
+</dialog></body></html>
