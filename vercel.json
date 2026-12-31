@@ -19,5 +19,25 @@
       "source": "/api/pos/:action",
       "destination": "/api"
     }
+  ],
+  "headers": [
+    {
+      "source": "/pos/pos-:hash([a-f0-9]{16}).js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/pos/pos-:hash([a-f0-9]{16}).css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
   ]
 }

@@ -1,11 +1,14 @@
-import {OAuth2Client} from 'google-auth-library'
 import {randomUUID,scrypt,timingSafeEqual} from 'node:crypto'
 import {promisify} from 'node:util'
 const derive=promisify(scrypt)
 const passwordKey=(password,salt)=>derive(password,salt,64,{N:32768,r:8,p:3,maxmem:64*1024*1024})
-const google=new OAuth2Client()
+let google
 const audience='1020542622443-nrtmrlskb6h2teoo7diilvqq26snpnj6.apps.googleusercontent.com'
 async function verifyGoogle(idToken){
+  if(!google){
+    const {OAuth2Client}=await import('google-auth-library')
+    google=new OAuth2Client()
+  }
   return (await google.verifyIdToken({idToken,audience})).getPayload()
 }
 import {connectOrders} from './orders.mjs'
@@ -140,7 +143,7 @@ export function buildApp(db, auth, origin, verify=verifyGoogle) {
     }
     const input=credentials.safeParse(req.body)
     if(!input.success)return res.status(400).json({message:'Enter your username or a valid email and password.'})
-    const {data,error}=await auth().signInWithPassword(input.data)
+    const {data,error}=await (await auth()).signInWithPassword(input.data)
     if(error?.status===429)return res.sendStatus(429)
     if(error?.code==='email_not_confirmed')return res.status(401).json({message:'This email is unverified. Use Google or create a username account.'})
     if(error&&(!error.status||error.status>=500))return res.status(503).json({message:'Email login is temporarily unavailable. Try again shortly.'})

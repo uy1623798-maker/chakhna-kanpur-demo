@@ -1,6 +1,5 @@
 import 'dotenv/config'
 import {readFileSync} from 'node:fs'
-import {createClient} from '@supabase/supabase-js'
 import {PrismaClient} from '@prisma/client'
 import {PrismaPg} from '@prisma/adapter-pg'
 import {buildApp} from './app.mjs'
@@ -18,7 +17,10 @@ const url=new URL(DATABASE_URL)
 url.searchParams.delete('sslmode')
 const ssl={ca:readFileSync(new URL('./supabase-ca.crt',import.meta.url),'utf8'),rejectUnauthorized:true}
 export const db=new PrismaClient({adapter:new PrismaPg({connectionString:url.href,ssl,max:3,connectionTimeoutMillis:8000})})
-const auth=()=>createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+const auth=async()=>{
+  const {createClient}=await import('@supabase/supabase-js')
+  return createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
   auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
 }).auth
+}
 export default buildApp(db,auth,SITE_URL)
