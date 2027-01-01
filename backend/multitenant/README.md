@@ -30,3 +30,8 @@ The transaction rolls back on failure. Do not auto-claim an existing slug. Membe
 2. Restrict API operations by role and project only needed fields. The SQL policies separate tenant rows, not individual columns. For example, limit the kitchen response to ticket details, excluding delivery addresses and amounts. Restrict status transitions and stock writes to validated server transactions. Use a controlled provisioning role for membership changes.
 3. Create an encrypted restore-tested backup. Extend existing public-only backups to include resto. Rehearse on a copy. Import Chakhna and its outlet, map array offsets to UUIDs, preserve historical prices and references. Map verified web identities separately per restaurant. Reconcile customer counts, cash, tips, refunds, stock movements and sales by channel and date.
 4. Bind each website to its own restaurant and outlet. Implement Prisma models and scoped routes for web checkout, kitchen, POS and reports. Rehearse concurrent orders, idempotent stock posting and restores. Cut over only after reconciliation, with the old records retained for rollback.
+
+### Local super admin
+From backend run node multitenant/admin.mjs and open the private Open.html shortcut in the .restomaxim-local directory under your home directory. Keep this file private. Restarting the server rotates the login token. Data persists in the database subdirectory. Run node --test multitenant/admin.test.mjs for isolated tests.
+
+Local sandbox only. Each new restaurant gets a placeholder principal without login access. Never promote sandbox records or expose this server publicly. Production requires verified platform and owner identities, a reviewed Supabase migration and POS integration.

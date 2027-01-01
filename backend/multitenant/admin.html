@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>restoMaxim · Super admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#17233a;font:15px/1.5 "Segoe UI",sans-serif}header,.row,article,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{background:#101c30;color:white;padding:18px 6%}strong{font-size:23px;letter-spacing:-1px}strong span{color:#ff905e}main{width:min(1140px,90%);margin:44px auto}h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,40px);letter-spacing:-1.5px}small,p{color:#64728a}button,input,textarea,select{font:inherit;padding:11px 15px;border:1px solid #dde2eb;border-radius:10px;background:white;color:inherit}button{cursor:pointer;font-weight:600}button:hover,button.selected{background:#fff2e9;border-color:#ff9968;color:#993609}.primary{background:#ff6933;color:#19182a;border-color:transparent}section,aside,article,dialog{background:white;border:1px solid #e0e5ee;border-radius:17px;padding:24px}#stats,.grid{display:grid;gap:18px;margin:28px 0;grid-template-columns:repeat(3,1fr)}#stats b{display:block;font-size:32px}.grid{grid-template-columns:32% 1fr}aside button{display:block;text-align:left;width:100%;margin-top:10px;overflow-wrap:anywhere}article{margin-top:15px;border-radius:12px;padding:17px}article div{flex:1;min-width:120px}section,aside,article{min-width:0;overflow-wrap:anywhere}em{font:600 12px "Segoe UI";color:#087657;background:#def8ed;padding:6px 11px;border-radius:30px}.paused{color:#975215;background:#fff0dc}dialog{width:min(460px,94%);color:inherit}dialog::backdrop{background:#0c193e88}label{display:block;margin:14px 0;font-weight:600}input,textarea,select{display:block;width:100%;font-weight:400;margin-top:4px}output{color:#b1331a;display:block;margin:10px 0}footer{margin-top:20px}@media(max-width:740px){.grid{grid-template-columns:1fr}#stats{gap:6px}#stats section{padding:10px;font-size:13px}main{margin-top:20px}section,aside{padding:15px}}
+</style>
+<header><strong>resto<span>Maxim</span></strong> Super admin · Local sandbox</header>
+<main><div class="row"><div><h1>Restaurant network</h1><p>Manage restaurants and their branches in one place.</p></div><button class="primary" id="create">＋ Add restaurant</button></div>
+<output id="notice" role="status"></output><div id="stats"></div>
+<div class="grid"><aside><input type="search" id="search" placeholder="Search restaurants" aria-label="Search restaurants"><div id="list"></div></aside><section id="details"></section></div>
+<p>Local records only. Owner sign-in and live POS access are not connected.</p></main>
+<dialog><form><h2 id="title"></h2>
+<fieldset style="border:0;padding:0;margin:0"><label>Restaurant name<input required maxlength="120" name="restaurant"></label><label>Restaurant code<input required maxlength="64" name="slug" placeholder="e.g. spice-house"></label></fieldset>
+<label>Branch name<input required maxlength="120" name="branch" placeholder="e.g. Kalyanpur"></label>
+<label>Branch code<input required maxlength="64" name="code" placeholder="e.g. kanpur-01"></label>
+<label>Address<textarea name="address" maxlength="500"></textarea></label>
+<label>Status<select name="status"><option>Active</option><option>Paused</option></select></label>
+<output id="error"></output><footer><button type="button" id="cancel">Cancel</button><button class="primary" id="save">Save</button></footer></form></dialog>
+<script src="/admin.js"></script></html>
