@@ -23,6 +23,7 @@ export function network(api){
   if(!await matches(password,user?.password_hash))return res.status(401).json({message:'Check your role, email and password.'})
   const token=secret()
   await db.query("WITH expired AS (DELETE FROM resto.sessions WHERE expires_at<=now()) INSERT INTO resto.sessions VALUES($1,$2,now()+interval '8 hours')",[digest(token),user.id])
+  res.clearCookie("__Host-chakhna-pos",options)
   res.cookie(cookie,token,{...options,maxAge:28800000}).json({ok:true})
  })
  api.post('/network',async(req,res)=>{

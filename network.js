@@ -70,6 +70,7 @@ function render(){
   add(info,'b',b.name)
   add(info,'p',[b.code,b.address].filter(Boolean).join(' · '))
   add(line,'em',b.active?'Active':'Paused').className=b.active?'':'paused'
+  if(!admin&&b.active)add(line,'button','Open POS →',()=>location.assign('/pos/?branch='+encodeURIComponent(b.id))).className='primary'
   if(admin)add(line,'button','Edit',()=>openForm('edit',b))
  }
 }
@@ -80,7 +81,7 @@ async function load(){
   admin=data.kind==='admin'
   $('#role').textContent=admin?'Super admin':'Restaurant owner'
   $('#create').hidden=!admin
-  $('#intro').textContent=admin?'Manage restaurants and branches.':'Your restaurants and branch status.'
+  $('#intro').textContent=admin?'Manage restaurants and branches.':'Choose an active branch to open its POS.'
   $('#auth').hidden=true
   $('main').hidden=$('#logout').hidden=false
   render()

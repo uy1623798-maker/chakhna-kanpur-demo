@@ -1,3 +1,4 @@
+import {scopedPos,loadBranch,saveBranch} from './multitenant/pos-access.mjs'
 import {advanceTicket,reconcileStock} from './ticket-stock.mjs'
 import {createHash,createHmac,timingSafeEqual,randomBytes} from 'node:crypto'
 import {rateLimit} from 'express-rate-limit'
@@ -8,13 +9,14 @@ export function connectPos(api,db,origin){
  const secure=origin.startsWith('https://'),cookie=secure?'__Host-chakhna-pos':'chakhna-pos'
  const sign=v=>createHmac('sha256',process.env.POS_SESSION_SECRET?.trim()||'').update(v).digest('hex')
  const ready=()=>/^[a-f0-9]{64}$/.test(process.env.POS_HASH?.trim()||'')&&/^[a-f0-9]{64}$/.test(process.env.POS_SESSION_SECRET?.trim()||'')
- const auth=(req,res,next)=>{
+ const legacy=(req,res,next)=>{
   if(!ready())return res.sendStatus(503)
   const value=req.headers.cookie?.split(/; */).find(x=>x.startsWith(cookie+'='))?.slice(cookie.length+1)||''
   const [expiry,nonce,mac]=value.split('.')
   if(!/^\d{13}$/.test(expiry||'')||+expiry<Date.now()||!/^[a-f0-9]{32}$/.test(nonce||'')||!equal(Buffer.from(mac||''),Buffer.from(sign(expiry+'.'+nonce))))return res.sendStatus(401)
-  next()
+  return next()
  }
+ const auth=scopedPos(legacy)
  api.use((req,res,next)=>{
   res.set('Cache-Control','no-store')
   if(req.method==='POST'&&(req.get('origin')!==origin||!req.is('application/json')))return res.sendStatus(403)
@@ -30,6 +32,7 @@ export function connectPos(api,db,origin){
  api.post('/logout',(_,res)=>res.clearCookie(cookie,{httpOnly:true,secure,sameSite:'strict',path:'/'}).json({ok:true}))
  api.get('/state',auth,async(req,res)=>{
   const version=Number(req.query.version)
+  if(res.locals.outlet)return loadBranch(res.locals.outlet,version,res)
   const rows=Number.isSafeInteger(version)&&version>0
    ?await db.$queryRaw`SELECT version,CASE WHEN version=${version} THEN NULL ELSE body END AS body FROM public."PosOutlet" WHERE id=1`
    :await db.$queryRaw`SELECT version,body FROM public."PosOutlet" WHERE id=1`
@@ -39,9 +42,18 @@ export function connectPos(api,db,origin){
  api.post('/state',auth,async(req,res)=>{
   const body=req.body,version=body?.version
   if(!Number.isSafeInteger(version)||version<0||!Array.isArray(body.orders)||!Array.isArray(body.products)||!Array.isArray(body.stock))return res.sendStatus(400)
+  const scope=res.locals.outlet
+  if(scope&&body.outlet_id!==scope.outlet)return res.sendStatus(403)
+  if(scope&&!scope.storefront)return saveBranch(scope,body,res)
   const pending=body.pendingWebStock?.length
   if(pending)reconcileStock(body)
-  const json=JSON.stringify({...body,version:version+1})
+  const stored={...body,version:version+1}
+  if(scope){
+   stored.outlet_id=1
+   delete stored.restaurantName
+   delete stored.storefront
+  }
+  const json=JSON.stringify(stored)
   const rows=version===0
    ?await db.$queryRaw`INSERT INTO public."PosOutlet" (id,version,body) VALUES (1,1,${json}::jsonb) ON CONFLICT (id) DO NOTHING RETURNING version`
    :await db.$queryRaw`UPDATE public."PosOutlet" SET version=version+1,body=${json}::jsonb WHERE id=1 AND version=${version} RETURNING version`

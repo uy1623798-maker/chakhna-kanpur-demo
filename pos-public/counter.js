@@ -104,7 +104,7 @@ function checkout(){
  },'Send to kitchen')
  const formEl=dialog.querySelector('form'),e=formEl.elements
  loyalty=loyaltyRows([]);selectedWeb=null;loyaltyQuery=''
- fetch('/api/pos/channels?view=loyalty',{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(r=>{
+ posFetch('/api/pos/channels?view=loyalty',{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(r=>{
   if(!r.ok)throw Error()
   return r.json()
  }).then(accounts=>{

@@ -2,7 +2,7 @@
 
 [Architecture and foreign key directory](design.pdf)
 
-This is an isolated design for PostgreSQL 15+ in schema resto. The production API still uses the public schema. No live migration is registered. Run the following from backend to test in a disposable PGlite database.
+The production portal and branch POS use the resto schema alongside the original public storefront tables. The ER diagram describes the target design. See the live storage notes below. Run the following from backend to test in a disposable PGlite database.
 
     node multitenant/schema.mjs
     node --test multitenant/isolation.test.mjs
@@ -40,3 +40,13 @@ Local sandbox only. Each new restaurant gets a placeholder principal without log
 /network.html uses the Node network endpoints in app.mjs and a dedicated resto schema in Supabase PostgreSQL. The owner read path uses asStaff and a membership filter. Super admins provision an owner per new restaurant and see the generated password once. No passwords are emailed. Keep the local bootstrap file private.
 
 provision.mjs is a one-time fresh database installer. Set BOOTSTRAP_EMAIL before running it. Without --apply the transaction is rolled back. Never rerun against a populated schema. Chakhna legacy POS data and customer authentication remain independent.
+
+
+### Live POS storage
+Sign in as an owner at /network.html and choose Open POS. The branch URL selects an outlet. Every POS request checks the server session, owner membership, active restaurant and active outlet. The server determines whether the branch owns the existing web channel from resto.storefront. A super admin can manage branches without receiving owner POS data.
+
+The branch version and settings live in resto.pos_branches. Each array entry (order, customer, product, inventory item, expense etc.) has its own resto.pos_records row keyed by restaurant, outlet, module and position. Preserve array positions for historical product and recipe references. Sales and reports are computed from these records. This compatibility layer does not populate the proposed normalized orders, order_items, customers or inventory tables.
+
+The original website and legacy key remain bound to Kalyanpur only. Website accounts and online orders stay in the original public tables. Updates to public."PosOutlet" mirror into branch records in the same transaction via mirror_storefront. Other branches start without a website channel. Never route a second storefront into the same global web queries.
+
+One-time migration after provision.mjs, from backend with DATABASE_URL configured, runs with node multitenant/migrate-pos.mjs. It rolls back by default. Pass --apply only on an unconverted installation. Run node multitenant/verify-pos.mjs with the local bootstrap credentials file path as its only argument to verify the deployed Chakhna owner routes. Do not commit that file.

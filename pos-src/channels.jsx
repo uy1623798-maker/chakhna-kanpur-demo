@@ -28,7 +28,7 @@ export function Channels(){
     if(document.hidden&&page!=='Kitchen')return
     const early=revision===0&&window.posSalesPage===page&&window.posSales
     window.posSales=null
-    const r=(early&&await early)||await fetch('/api/pos/channels?view='+(page==='Reports'?'overview':page.toLowerCase()),{cache:'no-store',signal:AbortSignal.timeout(9000)})
+    const r=(early&&await early)||await posFetch('/api/pos/channels?view='+(page==='Reports'?'overview':page.toLowerCase()),{cache:'no-store',signal:AbortSignal.timeout(9000)})
     if(r.status===401)return location.replace('/pos/login.html'+(location.hash==='#kitchen'?'#kitchen':''))
     if(!r.ok)throw Error()
     const data=await r.json()
@@ -41,7 +41,7 @@ export function Channels(){
  async function update(o,status){
   lock(o.id)
   try{
-   const r=await fetch('/api/pos/website-orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:o.id,previous:o.status,status})})
+   const r=await posFetch('/api/pos/website-orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:o.id,previous:o.status,status})})
    if(!r.ok)throw Error()
    set(current=>current&&({...current,open:current.open.map(row=>row.id===o.id?{...row,status}:row)}))
    if(status==='Ready')refreshOutlet()
@@ -246,7 +246,7 @@ function OfferRow({r,demo,stale,directory,children}){
  const optedOut=profile?.consent===false
  const enabled=demo||!!phone&&!optedOut&&!stale
  const first=(r.name||'').trim().split(/\s+/)[0]
- const message=['Hi'+(first?' '+first:'')+'! 👋',directory?(profile?.dob?.slice(5)===date().slice(5)?'Happy birthday from Chakhna Kanpur! 🎂':'A special offer for you from Chakhna Kanpur!'):'We’ve missed you at Chakhna Kanpur!',offer.trim(),'Show this message at the counter to claim your offer. See you soon!','Reply STOP to opt out of offers.'].filter(Boolean).join('\n')
+ const message=['Hi'+(first?' '+first:'')+'! 👋',directory?(profile?.dob?.slice(5)===date().slice(5)?'Happy birthday from '+(d.restaurantName||'Chakhna Kanpur')+'! 🎂':'A special offer for you from '+(d.restaurantName||'Chakhna Kanpur')+'!'):'We’ve missed you at '+(d.restaurantName||'Chakhna Kanpur')+'!',offer.trim(),'Show this message at the counter to claim your offer. See you soon!','Reply STOP to opt out of offers.'].filter(Boolean).join('\n')
  const ready=enabled&&!demo&&offer.trim()&&(profile?.consent===true||confirmed)
  const action=<td><button type="button" className="winChat" aria-expanded={opened} disabled={!enabled} onClick={()=>toggle(!opened)}>{opened?'Close':'WhatsApp'}</button>
  {!enabled&&<small style={{display:'block'}}>{stale?'Sync pending':!phone?'No mobile':'Opted out'}</small>}</td>
@@ -270,7 +270,7 @@ export function Retention({overview}){
  const revision=useWebsiteRevision()
  const [accounts,setAccounts]=useState(null),[error,setError]=useState(false),[query,search]=useState('')
  const demo=new URLSearchParams(location.search).get('demo')==='retention'
- const today=day(Date.now()),noticeKey='chakhna:last-visit-reminder'
+ const today=day(Date.now()),noticeKey='last-visit-reminder:'+d.outlet_id
  const preview=React.useMemo(()=>[{customerNumber:0,name:'Aarav Sharma · DEMO',mobile:'98XXX XX210',orders:[8,13,21].map((days,i)=>({
   id:'demo-'+i,createdAt:new Date(Date.parse(today)-days*86400000).toISOString(),status:'Completed',totalPaise:[21900,14900,9900][i]
  }))}], [today])
@@ -281,7 +281,7 @@ export function Retention({overview}){
     if(demo){setAccounts(preview);return}
     if(document.hidden)return
     if(overview&&(lastNotice===day(Date.now())||localStorage.getItem(noticeKey)===day(Date.now())))return
-    const r=await fetch('/api/pos/channels?view=retention',{cache:'no-store',signal:AbortSignal.timeout(10000)})
+    const r=await posFetch('/api/pos/channels?view=retention',{cache:'no-store',signal:AbortSignal.timeout(10000)})
     if(!r.ok)throw Error()
     const data=await r.json()
     if(!closed){setAccounts(data.customers);setError(false)}

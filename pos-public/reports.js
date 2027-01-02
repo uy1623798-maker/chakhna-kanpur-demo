@@ -94,7 +94,7 @@ function paymentsReport(m){
  panel('Reconciliation history',table('Date|Opening|Expected|Counted|Variance|UPI variance',d.closes.filter(m.within).map(c=>[c.date,...[c.open,c.expected,c.cash,c.cash-c.expected,c.upi-c.digital].map(money)])))
 }
 function exportReport(){
- const rows=[['Chakhna',reportTabs[reportIndex],$('.reportTools small').textContent]]
+ const rows=[[d.restaurantName||'Chakhna',reportTabs[reportIndex],$('.reportTools small').textContent]]
  const channels=document.querySelectorAll('.channelGrid>div')
  if(channels.length){
   rows.push([],['Sales by channel','Net sales','Completed orders','Est. net profit'])
@@ -108,10 +108,10 @@ function exportReport(){
  const quote=s=>'"'+(/^[\s]*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"'
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
- a.download='Chakhna-'+reportTabs[reportIndex]+'-'+date()+'.csv'
+ a.download=(d.restaurantName||'Chakhna')+'-'+reportTabs[reportIndex]+'-'+date()+'.csv'
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-const bus=typeof BroadcastChannel==='function'?new BroadcastChannel('outlet-updates'):null
+const bus=typeof BroadcastChannel==='function'?new BroadcastChannel('outlet-updates:'+(activeBranch||'default')):null
 let checking=false,pending=false
 function syncStatus(ok){
  connected=ok
@@ -154,7 +154,14 @@ setInterval(refreshOutlet,3000)
 setInterval(()=>document.querySelectorAll('[data-start]').forEach(el=>el.textContent=elapsed(+el.dataset.start)),1000)
 
 window.posStart.then(r=>{if(!r?.ok)throw Error();return r.json()}).then(data=>{
- if(location.hash==='#kitchen')page='Kitchen';if(location.hash==='#orders')page='Orders';if(location.hash==='#reports')page='Reports';if(data){d=data;syncStatus(true);if(setPlateEstimates(d))save('Imported Kanpur menu and plate estimates');else render()}
+ if(location.hash==='#kitchen')page='Kitchen';if(location.hash==='#orders')page='Orders';if(location.hash==='#reports')page='Reports';if(data?.initialize&&data.version===0){
+  seed()
+  const {initialize,...info}=data
+  Object.assign(d,info)
+  if(!d.storefront){d.products=[];d.stock.forEach(item=>{item.qty=0;item.cost=0;item.min=0})}
+  return save('Initialized empty branch')
+ }
+ if(data){d=data;syncStatus(true);if(d.storefront!==false&&setPlateEstimates(d))save('Imported Kanpur menu and plate estimates');else render()}
  else{seed();save('Initialized empty outlet')}
 }).catch(()=>{$('#root').textContent='Unable to load outlet. Check your connection and reload.'})
 window.addEventListener('hashchange',()=>{if(d)nav({'#kitchen':'Kitchen','#reports':'Reports','#orders':'Orders'}[location.hash]||'Overview')})

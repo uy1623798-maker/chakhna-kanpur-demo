@@ -28,7 +28,7 @@ function Header(){
  const u=d.staff[actor]
  return <header><div className="row left">
  <button aria-label="Menu" className="mobile" onClick={()=>document.body.classList.toggle('open')}><Icon name="menu"/></button>
- <img className="outletLogo" src="chakhna.svg" alt="Chakhna"/><div className="row left outletName"><b>Chakhna</b><small>{d.name} Outlet</small></div>{(staticDemo||d.demo)&&<span className="badge gray">{staticDemo?'Browser demo':'Demo'}</span>}</div>
+ <img className="outletLogo" src={d.storefront===false?"restoMaxim.svg":"chakhna.svg"} alt=""/><div className="row left outletName"><b>{d.restaurantName||'Chakhna'}</b><small>{d.name} Outlet</small></div>{(staticDemo||d.demo)&&<span className="badge gray">{staticDemo?'Browser demo':'Demo'}</span>}</div>
  <div className="row left">{allowed('Reports')&&<button aria-label="Alerts" onClick={alerts} className="bell"><Icon name="bell"/>{low().length>0&&<em/>}</button>}
  <button className="profile" onClick={switchUser}><span className="avatar">{u.name.split(' ').map(s=>s[0]).join('').slice(0,2)}</span><span className="who">{u.name}<small>{u.role}</small></span><Icon name="chevron-down"/></button></div></header>
 }
@@ -139,7 +139,7 @@ function Heading({name,target}){
 function Admin(){
  useLayoutEffect(()=>{icons()})
  const screens={'Menu & pricing':menu,Inventory:inventory,Expenses:expenses,Suppliers:suppliers,Staff:staff,Reports:reports,Marketing:marketing,Settings:settings}
- return <><Sidebar/><main><Header/>{!staticDemo&&(cloudOutlet?<div className="row rmTools"><small id="outletSync" role="status">{connected?'Outlet synced · '+checked:'Checking outlet…'}</small><form style={{margin:0}} onSubmit={async e=>{e.preventDefault();await fetch("/api/pos/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});location.replace("/pos/login.html")}}><button>Sign out</button></form></div>:<Connection/>)}<article>
+ return <><Sidebar/><main><Header/>{!staticDemo&&(cloudOutlet?<div className="row rmTools"><small id="outletSync" role="status">{connected?'Outlet synced · '+checked:'Checking outlet…'}</small>{activeBranch&&<a href="/network.html">Switch branch</a>}<form style={{margin:0}} onSubmit={async e=>{e.preventDefault();const response=await fetch(activeBranch?"/api/auth/network":"/api/pos/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"logout"})});if(response.ok||response.status===401)location.replace(activeBranch?"/network.html":"/pos/login.html");else alert("Sign out failed. Retry.")}}><button>Sign out</button></form></div>:<Connection/>)}<article>
  {allowed("Inventory")&&d.pendingWebStock?.length>0&&<button className="badge orange" onClick={()=>nav("Inventory")}>Website inventory pending · {d.pendingWebStock.length} · Review stock →</button>}
  <div className="row title"><h1>{page==='Overview'?'Overview':page}</h1><div className="row left">
  {['Overview','Reports','Expenses'].includes(page)&&<label className="period"><Icon name="calendar-days"/><select aria-label="Sales period" value={period} onChange={e=>{period=+e.target.value;render()}}>{['Today','Yesterday','Last 7 days','Last 30 days'].map((s,i)=><option key={i} value={i}>{s}</option>)}</select></label>}

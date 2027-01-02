@@ -281,7 +281,7 @@ function pos(reset=false){
   return '<div class="oakDish" data-index="'+i+'"><div class="plate">'+photo(i)+'</div><div><small class="'+(tags[0]==='Veg'?'veg':'')+'">'+safe(tags.slice(0,2).join(' · '))+'</small><h4>'+safe(p.menuName||p.name)+(p.menuName==='Chicken Tikka'?' · Boneless, 8 pcs':'')+'</h4></div><div style="display:grid;gap:5px">'+rates+'</div></div>'
  }).join('')
  const lines=items.map(x=>'<div class="cartItem"><div>'+safe(d.products[x.i].name)+'<br><b>'+money(x.price*x.qty)+'</b></div>'+dishStep(x.i)+'</div>').join('')
- modal('<small>Chakhna / New order</small>Choose dishes',
+ modal('<small>'+safe(d.restaurantName||'Chakhna')+' / New order</small>Choose dishes',
  '<div class="register"><input type="search" aria-label="Search dishes" placeholder="Search for a dish" oninput="filterMenu(this.value)">'+tabs(cats(),category,'setCategory')+
  '<div class="menuPane">'+(category==='All'?featuredMenu():btn('← Featured categories','setCategory(0)','link'))+'<p class="found" aria-live="polite"></p><div class="oakChoices">'+products+'</div></div>'+
  '<div class="cartPane"><h3>Your order</h3><div class="cartList">'+(lines?lines+'<details><summary>Ingredients · '+(shortage(items).length?'Low stock':'Stock check')+'</summary>'+usageView({items,stage:0})+'</details>':'<p>Add dishes to start your order.</p>')+'</div>'+
@@ -376,9 +376,9 @@ function closing(){
  let net=method=>{let total=a=>sum(a.filter(p=>p.date===date()&&p.method===method),p=>p.amount);return total(d.orders.flatMap(o=>o.payments))-total(d.expenses)-total(d.bills.flatMap(b=>b.payments))}
  form('Daily closing · '+date(),dailySummary()+'<p>Cash movement '+money(net('Cash'))+' · Net UPI '+money(net('UPI'))+'</p>'+['Review pending tickets & refunds','Check stock and waste','Verify expenses and supplier payments'].map(t=>'<label><input type=checkbox required> '+t+'</label>').join('')+field('open','Opening cash',0,'number','required')+field('cash','Physical cash','','number','required')+field('upi','Actual net UPI','','number','required min=-99999999'),f=>{d.closes.unshift({...f,date:date(),expected:f.open+net('Cash'),digital:net('UPI')});save('Daily closing')})
 }
-function settings(){return panel('Outlet settings','<p>'+safe(d.name)+' · '+(d.demo?'Sample transactions':'Outlet')+'</p><p>Set opening stock and actual ingredient costs before taking orders.</p><div class=tabs>'+btn('Rename outlet','renameOutlet()')+btn('Download backup','backup()')+(d.demo?btn('Clear sample records','clearDemo()'):'')+'</div>')}
+function settings(){return panel('Outlet settings','<p>'+safe(d.name)+' · '+(d.demo?'Sample transactions':'Outlet')+'</p><p>Set opening stock and actual ingredient costs before taking orders.</p><div class=tabs>'+(d.restaurantName?'':btn('Rename outlet','renameOutlet()'))+btn('Download backup','backup()')+(d.demo?btn('Clear sample records','clearDemo()'):'')+'</div>')}
 function renameOutlet(){form('Outlet',field('name','Name',d.name,'text','required'),f=>{d.name=f.name;save('Renamed outlet')})}
-function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='chakhna-'+date()+'.json';a.click()}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=(d.restaurantName||'chakhna')+'-'+date()+'.json';a.click()}
 function clearDemo(){if(prompt('This clears ALL transactions, customers, suppliers, staff except the owner, and logs including your test entries. Menu and stock items remain with zero quantities. Type CLEAR to continue.')!=='CLEAR')return
  for(let k of ['orders','expenses','log','customers','moves','offers','bills','closes'])d[k]=[]
  d.staff.length=1;actor=0;d.demo=false;d.stock.forEach(s=>s.qty=0);d.suppliers=[{name:'Local supplier'}];save('Initialized outlet')}
