@@ -11,6 +11,7 @@ async function verifyGoogle(idToken){
   }
   return (await google.verifyIdToken({idToken,audience})).getPayload()
 }
+import {network} from './multitenant/network.mjs'
 import {connectOrders} from './orders.mjs'
 import {connectPos} from './pos.mjs'
 import express from 'express'
@@ -49,6 +50,7 @@ export function buildApp(db, auth, origin, verify=verifyGoogle) {
     if(token) res.locals.digest=digest(token)
     next()
   }, express.json({limit:'4kb'}))
+  network(api)
   connectOrders(api,db)
 
   api.get('/me',async(req,res)=>{
@@ -166,3 +168,4 @@ export function buildApp(db, auth, origin, verify=verifyGoogle) {
   app.use((req,res,next)=>req.path==='/' || /^\/[\w.-]+\.(?:html|css|js|webp|jpg|png|mp4|svg|ico|woff2|xml|txt)$/.test(req.path)?files(req,res,next):next())
   return app
 }
+

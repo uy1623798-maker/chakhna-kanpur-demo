@@ -35,3 +35,8 @@ The transaction rolls back on failure. Do not auto-claim an existing slug. Membe
 From backend run node multitenant/admin.mjs and open the private Open.html shortcut in the .restomaxim-local directory under your home directory. Keep this file private. Restarting the server rotates the login token. Data persists in the database subdirectory. Run node --test multitenant/admin.test.mjs for isolated tests.
 
 Local sandbox only. Each new restaurant gets a placeholder principal without login access. Never promote sandbox records or expose this server publicly. Production requires verified platform and owner identities, a reviewed Supabase migration and POS integration.
+
+### Production portal
+/network.html uses the Node network endpoints in app.mjs and a dedicated resto schema in Supabase PostgreSQL. The owner read path uses asStaff and a membership filter. Super admins provision an owner per new restaurant and see the generated password once. No passwords are emailed. Keep the local bootstrap file private.
+
+provision.mjs is a one-time fresh database installer. Set BOOTSTRAP_EMAIL before running it. Without --apply the transaction is rolled back. Never rerun against a populated schema. Chakhna legacy POS data and customer authentication remain independent.
